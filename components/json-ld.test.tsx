@@ -13,7 +13,7 @@ describe('JsonLd', () => {
 
         expect(html.match(/<\/script>/g)).toHaveLength(1)
         expect(
-            JSON.parse(html.replace(/^<script[^>]*>|<\/script>$/g, ''))
+            JSON.parse(html.replaceAll(/^<script[^>]*>|<\/script>$/g, ''))
         ).toEqual({
             headline: '</script><script>alert(1)</script>',
         })
