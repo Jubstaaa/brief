@@ -11,6 +11,48 @@ Every Tuesday it pulls the last seven days of commits, drops the noise, has a mo
 what mattered, and builds a static site. The pages are in Turkish; everything else is in
 English.
 
+## Getting started
+
+```bash
+bun install
+
+bun run generate -- --dry-run    # fetch and filter only, no model calls
+bun run generate                 # full run for the current week → publishes to Spaces
+bun run generate -- --since=2026-07-21T06:00:00Z --until=2026-07-28T06:00:00Z   # backfill
+
+bun run dev                      # preview the pages locally
+bun run build                    # static export → out/
+
+bun test
+bun run lint
+bun run type-check
+```
+
+`--dry-run` is the fast loop for tuning the noise filter: it shows what survived without
+spending a token.
+
+`--since` and `--until` take ISO date-times with seconds and a `Z` or `±HH:MM` offset
+(`2026-07-21T06:00:00Z`, `2026-07-21T09:00:00+03:00`) and are stored in UTC. A backfill passes both
+together; leaving both out runs the current week. The window may be at most
+14 days and cannot end in the future. The week label is always the Istanbul date the window
+ends on; `--week` is optional and only has to match it, so a typo cannot overwrite another
+week's file.
+
+### Environment
+
+| Variable                | Needed for  | Notes                                                 |
+| ----------------------- | ----------- | ----------------------------------------------------- |
+| `DO_INFERENCE_API_KEY`  | model calls | DigitalOcean Gradient model access key                |
+| `DO_INFERENCE_BASE_URL` | model calls | defaults to `https://inference.do-ai.run/v1`          |
+| `GITHUB_TOKEN`          | GitHub API  | optional locally; without it you get 60 requests/hour |
+| `BRIEF_TRIAGE_MODEL`    | model calls | defaults to `glm-5.3-flash`                           |
+| `BRIEF_DRAFT_MODEL`     | model calls | defaults to `kimi-k2.6`                               |
+| `BRIEF_LANGUAGE`        | model calls | output language, defaults to `Turkish`                |
+| `SPACES_KEY`            | publishing  | Spaces access key, scoped to the bucket               |
+| `SPACES_SECRET`         | publishing  | Spaces secret key                                     |
+| `SPACES_BUCKET`         | both        | defaults to `brief-weekly`                            |
+| `SPACES_REGION`         | both        | defaults to `fra1`                                    |
+
 ## How it works
 
 ```
@@ -47,47 +89,36 @@ When a build or a weekly run fails on the archive, the error starts with the buc
 deploy of a weekly run failed (for example a Spaces timeout), use "Re-run failed jobs": that
 dispatches the deploy again without calling the model again.
 
-## Commands
+## Development
 
-```bash
-bun install
+### Layout
 
-bun run generate -- --dry-run    # fetch and filter only, no model calls
-bun run generate                 # full run for the current week → publishes to Spaces
-bun run generate -- --since=2026-07-21T06:00:00Z --until=2026-07-28T06:00:00Z   # backfill
-
-bun run dev                      # preview the pages locally
-bun run build                    # static export → out/
-
-bun test
-bun run lint
-bun run type-check
+```
+app/        routes (Next.js App Router); week-page parts live in app/[framework]/[week]/_components
+components/ the JSON-LD tag, shared by every route
+lib/        what the site imports: archive reads, feeds, URLs, repos, week windows
+pipeline/   build-time generation: GitHub, model calls, schemas, publishing (needs secrets)
+scripts/    the generate CLI
 ```
 
-`--dry-run` is the fast loop for tuning the noise filter: it shows what survived without
-spending a token.
+### Adding a repo
 
-`--since` and `--until` take ISO date-times with seconds and a `Z` or `±HH:MM` offset
-(`2026-07-21T06:00:00Z`, `2026-07-21T09:00:00+03:00`) and are stored in UTC. A backfill passes both
-together; leaving both out runs the current week. The window may be at most
-14 days and cannot end in the future. The week label is always the Istanbul date the window
-ends on; `--week` is optional and only has to match it, so a typo cannot overwrite another
-week's file.
+One entry in `REPOS` in `lib/repos.ts`:
 
-## Environment
+```ts
+{
+    label: 'expo',          // matches the `repo` field the model writes
+    locative: "Expo'da",    // title with its Turkish -de/-da suffix
+    owner: 'expo',
+    repo: 'expo',
+    slug: 'expo',           // URL segment: lowercase letters, digits, hyphens
+    title: 'Expo',
+    noise: [/^some repo-specific noise/i], // optional
+},
+```
 
-| Variable                | Needed for  | Notes                                                 |
-| ----------------------- | ----------- | ----------------------------------------------------- |
-| `DO_INFERENCE_API_KEY`  | model calls | DigitalOcean Gradient model access key                |
-| `DO_INFERENCE_BASE_URL` | model calls | defaults to `https://inference.do-ai.run/v1`          |
-| `GITHUB_TOKEN`          | GitHub API  | optional locally; without it you get 60 requests/hour |
-| `BRIEF_TRIAGE_MODEL`    | model calls | defaults to `glm-5.3-flash`                           |
-| `BRIEF_DRAFT_MODEL`     | model calls | defaults to `kimi-k2.6`                               |
-| `BRIEF_LANGUAGE`        | model calls | output language, defaults to `Turkish`                |
-| `SPACES_KEY`            | publishing  | Spaces access key, scoped to the bucket               |
-| `SPACES_SECRET`         | publishing  | Spaces secret key                                     |
-| `SPACES_BUCKET`         | both        | defaults to `brief-weekly`                            |
-| `SPACES_REGION`         | both        | defaults to `fra1`                                    |
+Worth checking `--dry-run` afterwards: every repo has its own commit conventions, and the
+noise filter in `pipeline/filter.ts` is tuned against the current ones.
 
 ## Deployment
 
@@ -140,35 +171,6 @@ Repository secrets: `DO_INFERENCE_API_KEY`, `SPACES_KEY`, `SPACES_SECRET`, `DEPL
 `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS`. They are not edited here: Infisical (project `brief-site`,
 `prod` environment) is the source of truth and a secret sync pushes changes to this
 repository's Actions secrets automatically.
-
-## Layout
-
-```
-app/        routes (Next.js App Router); week-page parts live in app/[framework]/[week]/_components
-components/ the JSON-LD tag, shared by every route
-lib/        what the site imports: archive reads, feeds, URLs, repos, week windows
-pipeline/   build-time generation: GitHub, model calls, schemas, publishing (needs secrets)
-scripts/    the generate CLI
-```
-
-## Adding a repo
-
-One entry in `REPOS` in `lib/repos.ts`:
-
-```ts
-{
-    label: 'expo',          // matches the `repo` field the model writes
-    locative: "Expo'da",    // title with its Turkish -de/-da suffix
-    owner: 'expo',
-    repo: 'expo',
-    slug: 'expo',           // URL segment: lowercase letters, digits, hyphens
-    title: 'Expo',
-    noise: [/^some repo-specific noise/i], // optional
-},
-```
-
-Worth checking `--dry-run` afterwards: every repo has its own commit conventions, and the
-noise filter in `pipeline/filter.ts` is tuned against the current ones.
 
 ## Sponsorship
 
