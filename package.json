@@ -7,6 +7,9 @@
     },
     "type": "module",
     "private": true,
+    "engines": {
+        "node": ">=24"
+    },
     "packageManager": "bun@1.4.4",
     "devDependencies": {
         "@jubstaa/config": "^3.3.0",
