@@ -1,11 +1,6 @@
-const config = {
+module.exports = {
+    extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
-        {
-            from: {},
-            name: 'no-circular',
-            severity: 'error',
-            to: { circular: true },
-        },
         {
             comment:
                 'A module nothing imports is dead code, unless Next or Bun loads it by convention.',
@@ -32,7 +27,7 @@ const config = {
                 path: '^(app|components|lib)/',
                 pathNot: '[.]test[.]tsx?$',
             },
-            name: 'no-dev-deps-in-site',
+            name: 'not-to-dev-dep',
             severity: 'error',
             to: { dependencyTypes: ['npm-dev'] },
         },
@@ -44,23 +39,8 @@ const config = {
             severity: 'error',
             to: { path: '^pipeline/' },
         },
-        {
-            from: {},
-            name: 'not-to-unresolvable',
-            severity: 'error',
-            to: { couldNotResolve: true },
-        },
     ],
     options: {
-        doNotFollow: { path: 'node_modules' },
-        enhancedResolveOptions: {
-            conditionNames: ['import', 'require', 'node', 'default', 'types'],
-            exportsFields: ['exports'],
-            mainFields: ['module', 'main', 'types', 'typings'],
-        },
         exclude: { path: '^([.]next|out)/' },
-        tsConfig: { fileName: 'tsconfig.json' },
-        tsPreCompilationDeps: true,
     },
 }
-export default config
