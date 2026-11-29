@@ -40,18 +40,23 @@ week's file.
 
 ### Environment
 
-| Variable                | Needed for  | Notes                                                 |
-| ----------------------- | ----------- | ----------------------------------------------------- |
-| `DO_INFERENCE_API_KEY`  | model calls | DigitalOcean Gradient model access key                |
-| `DO_INFERENCE_BASE_URL` | model calls | defaults to `https://inference.do-ai.run/v1`          |
-| `GITHUB_TOKEN`          | GitHub API  | optional locally; without it you get 60 requests/hour |
-| `BRIEF_TRIAGE_MODEL`    | model calls | defaults to `glm-5.3-flash`                           |
-| `BRIEF_DRAFT_MODEL`     | model calls | defaults to `kimi-k2.6`                               |
-| `BRIEF_LANGUAGE`        | model calls | output language, defaults to `Turkish`                |
-| `SPACES_KEY`            | publishing  | Spaces access key, scoped to the bucket               |
-| `SPACES_SECRET`         | publishing  | Spaces secret key                                     |
-| `SPACES_BUCKET`         | both        | defaults to `brief-weekly`                            |
-| `SPACES_REGION`         | both        | defaults to `fra1`                                    |
+Copy `.env.example` to `.env` and fill in the keys; Bun and Next.js load it automatically.
+
+| Variable                 | Needed for  | Notes                                                             |
+| ------------------------ | ----------- | ----------------------------------------------------------------- |
+| `DO_INFERENCE_API_KEY`   | model calls | DigitalOcean Gradient model access key                            |
+| `DO_INFERENCE_BASE_URL`  | model calls | defaults to `https://inference.do-ai.run/v1`                      |
+| `GITHUB_TOKEN`           | GitHub API  | optional locally; without it you get 60 requests/hour             |
+| `BRIEF_TRIAGE_MODEL`     | model calls | defaults to `glm-5.3-flash`                                       |
+| `BRIEF_DRAFT_MODEL`      | model calls | defaults to `kimi-k2.6`                                           |
+| `BRIEF_LANGUAGE`         | model calls | output language, defaults to `Turkish`                            |
+| `SPACES_KEY`             | publishing  | Spaces access key, scoped to the bucket                           |
+| `SPACES_SECRET`          | publishing  | Spaces secret key                                                 |
+| `SPACES_BUCKET`          | both        | defaults to `brief-weekly`                                        |
+| `SPACES_REGION`          | both        | defaults to `fra1`                                                |
+| `SPACES_ENDPOINT`        | both        | defaults to the region's `digitaloceanspaces.com`                 |
+| `SPACES_PUBLIC_BASE_URL` | both        | defaults to the bucket's public Spaces URL                        |
+| `BRIEF_SITE_URL`         | build       | canonical site URL, defaults to `https://brief.ilkerbalcilar.com` |
 
 ### Model output parsing
 
