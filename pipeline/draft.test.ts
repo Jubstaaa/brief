@@ -66,7 +66,10 @@ describe('draft', () => {
         complete.mockRejectedValue(new Error('500'))
 
         await expect(
-            draft({ picks: [pick(1), pick(2)] }, [detail(1), detail(2)])
+            draft({ failed: 0, picks: [pick(1), pick(2)] }, [
+                detail(1),
+                detail(2),
+            ])
         ).rejects.toThrow('drafting failed for all 2 picks')
     })
 
@@ -75,7 +78,7 @@ describe('draft', () => {
             .mockRejectedValueOnce(new Error('500'))
             .mockResolvedValueOnce(written)
 
-        const items = await draft({ picks: [pick(1), pick(2)] }, [
+        const items = await draft({ failed: 0, picks: [pick(1), pick(2)] }, [
             detail(1),
             detail(2),
         ])
@@ -86,7 +89,9 @@ describe('draft', () => {
     test('skips picks without pull request detail', async () => {
         complete.mockResolvedValue(written)
 
-        const items = await draft({ picks: [pick(1), pick(2)] }, [detail(2)])
+        const items = await draft({ failed: 0, picks: [pick(1), pick(2)] }, [
+            detail(2),
+        ])
 
         expect(items.map(item => item.pr)).toEqual([2])
     })
@@ -94,7 +99,7 @@ describe('draft', () => {
     test('drafts each pick from its own repo when two repos share a PR number', async () => {
         complete.mockResolvedValue(written)
 
-        await draft({ picks: [pick(7, 'expo')] }, [
+        await draft({ failed: 0, picks: [pick(7, 'expo')] }, [
             detail(7, 'expo'),
             detail(7, 'react'),
         ])
@@ -115,7 +120,7 @@ describe('draft', () => {
         const silent = Object.assign(() => {}, { raw: () => {} })
         const warn = spyOn(consola, 'warn').mockImplementation(silent)
 
-        const items = await draft({ picks: [pick(1)] }, [detail(1)])
+        const items = await draft({ failed: 0, picks: [pick(1)] }, [detail(1)])
 
         expect(items).toHaveLength(1)
         expect(items[0]?.code).toBeNull()
@@ -130,7 +135,7 @@ describe('draft', () => {
         const prs = Array.from({ length: MAX_CODE_BLOCKS + 2 }, (_, i) => i + 1)
 
         const items = await draft(
-            { picks: prs.map(pr => pick(pr)) },
+            { failed: 0, picks: prs.map(pr => pick(pr)) },
             prs.map(pr => detail(pr))
         )
 
@@ -150,7 +155,7 @@ describe('draft', () => {
         const prs = Array.from({ length: CONCURRENCY * 3 }, (_, i) => i + 1)
 
         const items = await draft(
-            { picks: prs.map(pr => pick(pr)) },
+            { failed: 0, picks: prs.map(pr => pick(pr)) },
             prs.map(pr => detail(pr))
         )
 

@@ -46,6 +46,7 @@ const brief = {
         },
     ],
     since: '2026-11-10T06:00:00.000Z',
+    skipped: { draft: 0, triage: 0 },
     until: '2026-11-17T06:00:00.000Z',
     usage: { calls: 3, inputTokens: 10, outputTokens: 5 },
     week: '2026-11-17',
@@ -106,6 +107,16 @@ describe('readBrief', () => {
         respondWith(brief)
 
         expect(await readBrief('2026-11-17')).toEqual(brief)
+    })
+
+    test('reads a week stored before skipped counts existed', async () => {
+        const { skipped: _skipped, ...legacy } = brief
+        respondWith(legacy)
+
+        expect((await readBrief('2026-11-17')).skipped).toEqual({
+            draft: 0,
+            triage: 0,
+        })
     })
 
     test('throws when the week is missing', async () => {

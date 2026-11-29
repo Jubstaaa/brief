@@ -17,6 +17,7 @@ export const repoTriageSchema = z.object({
 })
 
 export interface Triage {
+    failed: number
     picks: TriagePick[]
 }
 

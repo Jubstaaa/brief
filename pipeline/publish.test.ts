@@ -33,6 +33,7 @@ function week(label: string): Brief {
         quiet: false,
         releases: [],
         since: '2026-11-10T06:00:00.000Z',
+        skipped: { draft: 0, triage: 0 },
         until: `${label}T06:00:00.000Z`,
         usage: { calls: 1, inputTokens: 1, outputTokens: 1 },
         week: label,

@@ -100,6 +100,13 @@ export default async function WeekPage({ params }: WeekPageProps) {
                 {formatRange(brief.since, brief.until)}
             </p>
 
+            {brief.skipped.draft + brief.skipped.triage > 0 && (
+                <div className="callout mt-6">
+                    Bu hafta eksik olabilir: {brief.skipped.triage} depo ve{' '}
+                    {brief.skipped.draft} madde işlenemedi.
+                </div>
+            )}
+
             <WeekReleases
                 releases={releasesFor(brief.releases, config.label)}
             />

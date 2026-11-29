@@ -43,7 +43,7 @@ beforeEach(() => {
         total: 1,
     }))
     spyOn(releases, 'fetchReleases').mockResolvedValue([])
-    spyOn(triage, 'triage').mockResolvedValue({ picks: [] })
+    spyOn(triage, 'triage').mockResolvedValue({ failed: 0, picks: [] })
     spyOn(enrich, 'enrich').mockResolvedValue([])
     spyOn(draft, 'draft').mockResolvedValue([])
     spyOn(publish, 'publishBrief').mockImplementation(async brief => {
@@ -73,6 +73,48 @@ describe('run', () => {
         expect(brief?.quiet).toBe(true)
         expect(brief?.items).toEqual([])
         expect(briefSchema.safeParse(brief).success).toBe(true)
+    })
+
+    function pickOf(pr: number) {
+        return { kind: 'fix' as const, pr, reason: 'r', repo: 'react' }
+    }
+
+    function itemOf(pr: number) {
+        return {
+            ...pickOf(pr),
+            action: 'a',
+            code: null,
+            detail: 'd',
+            headline: 'h',
+        }
+    }
+
+    test('records skipped drafts in the brief when the loss is small', async () => {
+        const picks = [1, 2, 3, 4].map(pickOf)
+        spyOn(triage, 'triage').mockResolvedValue({ failed: 0, picks })
+        spyOn(draft, 'draft').mockResolvedValue([1, 2, 3].map(itemOf))
+
+        await run(briefWindow, false)
+
+        expect(published[0]?.skipped).toEqual({ draft: 1, triage: 0 })
+    })
+
+    test('refuses to publish when more than a third of the drafts failed', async () => {
+        const picks = [1, 2, 3, 4].map(pickOf)
+        spyOn(triage, 'triage').mockResolvedValue({ failed: 0, picks })
+        spyOn(draft, 'draft').mockResolvedValue([itemOf(1)])
+
+        await expect(run(briefWindow, false)).rejects.toThrow('incomplete week')
+        expect(published).toHaveLength(0)
+    })
+
+    test('refuses to publish when too many repos failed triage', async () => {
+        spyOn(triage, 'triage').mockResolvedValue({
+            failed: 2,
+            picks: [pickOf(1)],
+        })
+
+        await expect(run(briefWindow, false)).rejects.toThrow('incomplete week')
     })
 
     test('lets a publish failure fail the run', async () => {

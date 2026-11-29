@@ -37,6 +37,7 @@ describe('enrich', () => {
     test('fetches each picked pull request once', async () => {
         const details = await enrich(
             {
+                failed: 0,
                 picks: [
                     { kind: 'fix', pr: 1, reason: 'r', repo: 'react' },
                     { kind: 'feature', pr: 1, reason: 'r', repo: 'react' },
@@ -52,6 +53,7 @@ describe('enrich', () => {
     test('skips unknown repos and pull requests outside the window', async () => {
         const details = await enrich(
             {
+                failed: 0,
                 picks: [
                     { kind: 'fix', pr: 1, reason: 'r', repo: 'vue' },
                     { kind: 'fix', pr: 99, reason: 'r', repo: 'react' },
@@ -69,6 +71,7 @@ describe('enrich', () => {
 
         const details = await enrich(
             {
+                failed: 0,
                 picks: [
                     { kind: 'fix', pr: 1, reason: 'r', repo: 'react' },
                     { kind: 'fix', pr: 2, reason: 'r', repo: 'react' },
@@ -86,6 +89,7 @@ describe('enrich', () => {
         await expect(
             enrich(
                 {
+                    failed: 0,
                     picks: [
                         { kind: 'fix', pr: 1, reason: 'r', repo: 'react' },
                         { kind: 'fix', pr: 2, reason: 'r', repo: 'react' },
@@ -97,6 +101,6 @@ describe('enrich', () => {
     })
 
     test('returns nothing for a week without picks', async () => {
-        expect(await enrich({ picks: [] }, repos)).toEqual([])
+        expect(await enrich({ failed: 0, picks: [] }, repos)).toEqual([])
     })
 })
