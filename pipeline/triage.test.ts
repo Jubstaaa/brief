@@ -1,14 +1,27 @@
-import { describe, expect, mock, test } from 'bun:test'
+import {
+    afterAll,
+    beforeAll,
+    describe,
+    expect,
+    mock,
+    spyOn,
+    test,
+} from 'bun:test'
 
 import type { Commit, RepoCommits } from '@/pipeline/github/commits'
 
-const complete = mock()
+import * as client from '@/pipeline/inference/client'
 
-const client = await import('./inference/client')
-await mock.module('./inference/client', () => ({
-    ...client,
-    completeStructured: complete,
-}))
+const complete = mock()
+const spy = spyOn(client, 'complete')
+
+beforeAll(() => {
+    spy.mockImplementation(complete)
+})
+
+afterAll(() => {
+    spy.mockRestore()
+})
 
 const { triage } = await import('./triage')
 const { CONCURRENCY } = await import('./concurrency')
