@@ -25,7 +25,7 @@ const complete = mock()
 const client = await import('@/pipeline/inference/client')
 await mock.module('@/pipeline/inference/client', () => ({
     ...client,
-    complete,
+    completeFromText: complete,
 }))
 
 const { draft } = await import('./draft')

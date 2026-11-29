@@ -6,7 +6,7 @@ import type { PullDetail } from '@/pipeline/github/pulls'
 
 import { type BriefItem, codeLangSchema } from '@/lib/domain/brief'
 import { findRepo } from '@/lib/domain/repos'
-import { complete } from '@/pipeline/inference/client'
+import { completeFromText } from '@/pipeline/inference/client'
 import {
     DRAFT_MAX_TOKENS,
     DRAFT_MODEL,
@@ -83,7 +83,7 @@ async function draftOne(
     const framework = findRepo(pick.repo)?.title ?? pick.repo
 
     try {
-        const written = await complete({
+        const written = await completeFromText({
             maxTokens: DRAFT_MAX_TOKENS,
             model: DRAFT_MODEL,
             reasoningEffort: DRAFT_REASONING_EFFORT,
