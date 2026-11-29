@@ -1,17 +1,20 @@
+import pLimit from 'p-limit'
+
 import {
     type Brief,
     briefSchema,
     parseStored,
     parseStoredJson,
-} from '@/lib/brief'
+} from '@/lib/domain/brief'
 import {
     INDEX_KEY,
     SPACES_BUCKET,
     SPACES_ENDPOINT,
     SPACES_REGION,
     WEEK_KEY_PREFIX,
-} from '@/lib/spaces'
+} from '@/lib/domain/spaces'
 
+import { CONCURRENCY } from './concurrency'
 import { toEntry } from './entry'
 
 function client(): Bun.S3Client {
@@ -43,12 +46,11 @@ export async function publishBrief(brief: Brief): Promise<void> {
         .map(object => object.key)
         .filter(stored => stored.endsWith('.json') && stored !== key)
 
+    const limit = pLimit(CONCURRENCY)
     const stored = await Promise.all(
-        storedKeys.map(async stored =>
-            parseStoredJson(
-                briefSchema,
-                stored,
-                await spaces.file(stored).text()
+        storedKeys.map(key =>
+            limit(async () =>
+                parseStoredJson(briefSchema, key, await spaces.file(key).text())
             )
         )
     )

@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test'
 
-import { findRepo } from '@/lib/repos'
+import { findRepo } from '@/lib/domain/repos'
 
 const paginate = mock()
 

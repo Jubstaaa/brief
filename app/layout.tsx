@@ -9,7 +9,7 @@ import {
     SITE_NAME,
     SITE_REPO_URL,
     SITE_URL,
-} from '@/lib/site'
+} from '@/lib/web/site'
 
 import './globals.css'
 

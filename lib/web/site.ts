@@ -1,4 +1,4 @@
-import { REPOS } from './repos'
+import { REPOS } from '@/lib/domain/repos'
 
 export const SITE_URL = (
     process.env.BRIEF_SITE_URL ?? 'https://brief.ilkerbalcilar.com'

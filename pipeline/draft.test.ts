@@ -13,10 +13,12 @@ import { consola } from 'consola'
 
 import type { PullDetail } from '@/pipeline/github/pulls'
 
-import { briefSchema } from '@/lib/brief'
+import { briefSchema } from '@/lib/domain/brief'
 import { MAX_CODE_BLOCKS } from '@/pipeline/inference/config'
 
 import type { TriagePick } from './triage.schema'
+
+import { CONCURRENCY } from './concurrency'
 
 const complete = mock()
 
@@ -133,5 +135,26 @@ describe('draft', () => {
         )
 
         expect(items.filter(item => item.code).length).toBe(MAX_CODE_BLOCKS)
+    })
+
+    test('never runs more than CONCURRENCY drafts at once and keeps pick order', async () => {
+        let running = 0
+        let peak = 0
+        complete.mockImplementation(async () => {
+            running += 1
+            peak = Math.max(peak, running)
+            await Bun.sleep(5)
+            running -= 1
+            return written
+        })
+        const prs = Array.from({ length: CONCURRENCY * 3 }, (_, i) => i + 1)
+
+        const items = await draft(
+            { picks: prs.map(pr => pick(pr)) },
+            prs.map(pr => detail(pr))
+        )
+
+        expect(peak).toBe(CONCURRENCY)
+        expect(items.map(item => item.pr)).toEqual(prs)
     })
 })

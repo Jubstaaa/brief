@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import type { BriefItem } from '@/lib/brief'
+import type { BriefItem } from '@/lib/domain/brief'
 
 import WeekItem from './week-item'
 

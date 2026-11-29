@@ -1,10 +1,11 @@
 import { consola } from 'consola'
+import pLimit from 'p-limit'
 
-import type { Brief, BriefItem, BriefUsage } from '@/lib/brief'
-import type { BriefWindow } from '@/lib/window'
+import type { Brief, BriefItem, BriefUsage } from '@/lib/domain/brief'
+import type { BriefWindow } from '@/lib/domain/window'
 import type { RepoCommits } from '@/pipeline/github/commits'
 
-import { REPOS } from '@/lib/repos'
+import { REPOS } from '@/lib/domain/repos'
 import { fetchCommits } from '@/pipeline/github/commits'
 import { fetchReleases } from '@/pipeline/github/releases'
 import { usageTotals } from '@/pipeline/inference/completion-result'
@@ -15,6 +16,7 @@ import {
     TRIAGE_MODEL,
 } from '@/pipeline/inference/config'
 
+import { CONCURRENCY } from './concurrency'
 import { draft } from './draft'
 import { enrich } from './enrich'
 import { publishBrief } from './publish'
@@ -34,10 +36,11 @@ export async function run(window: BriefWindow, dryRun: boolean): Promise<void> {
         return
     }
 
+    const limit = pLimit(CONCURRENCY)
     const releases = (
         await Promise.all(
             REPOS.map(config =>
-                fetchReleases(config, window.since, window.until)
+                limit(() => fetchReleases(config, window.since, window.until))
             )
         )
     ).flat()

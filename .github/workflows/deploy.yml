@@ -29,13 +29,13 @@ jobs:
                   bun-version-file: package.json
             - run: bun install --frozen-lockfile
             - run: bun run build
-            - uses: Jubstaaa/deploy-actions/ssh@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
+            - uses: Jubstaaa/deploy-actions/ssh@bbf771c39e028fce882239cb12d897e14decae60 # v2.6.0
               with:
                   host: ${{ secrets.DEPLOY_HOST }}
                   user: ${{ secrets.DEPLOY_USER }}
                   key: ${{ secrets.DEPLOY_SSH_KEY }}
                   known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/static@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
+            - uses: Jubstaaa/deploy-actions/static@bbf771c39e028fce882239cb12d897e14decae60 # v2.6.0
               with:
                   source-dir: out
                   site: brief

@@ -3,19 +3,19 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
-import type { ArchiveEntry } from '@/lib/brief'
+import type { ArchiveEntry } from '@/lib/domain/brief'
 
 import JsonLd from '@/components/json-ld'
-import { readArchive } from '@/lib/archive'
-import { REPOS } from '@/lib/repos'
+import { REPOS } from '@/lib/domain/repos'
+import { formatRange } from '@/lib/domain/window'
+import { readArchive } from '@/lib/web/archive'
 import {
     pageUrl,
     SITE_DESCRIPTION,
     SITE_FRAMEWORKS,
     SITE_LOGO_PATH,
     SITE_NAME,
-} from '@/lib/site'
-import { formatRange } from '@/lib/window'
+} from '@/lib/web/site'
 
 export const metadata: Metadata = {
     alternates: {

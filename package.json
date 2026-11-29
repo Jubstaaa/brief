@@ -12,7 +12,7 @@
     },
     "packageManager": "bun@1.4.4",
     "devDependencies": {
-        "@jubstaa/config": "^3.5.1",
+        "@jubstaa/config": "^3.7.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.4",
         "@types/react": "^19.3.0",
@@ -42,6 +42,7 @@
         "next": "16.4.6",
         "octokit": "^5.0.5",
         "openai": "^7.60.0",
+        "p-limit": "^7.3.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-markdown": "^10.1.0",

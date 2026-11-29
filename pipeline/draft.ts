@@ -1,10 +1,11 @@
 import { consola } from 'consola'
 import { compact } from 'es-toolkit'
+import pLimit from 'p-limit'
 
 import type { PullDetail } from '@/pipeline/github/pulls'
 
-import { type BriefItem, codeLangSchema } from '@/lib/brief'
-import { findRepo } from '@/lib/repos'
+import { type BriefItem, codeLangSchema } from '@/lib/domain/brief'
+import { findRepo } from '@/lib/domain/repos'
 import { complete } from '@/pipeline/inference/client'
 import {
     DRAFT_MAX_TOKENS,
@@ -19,6 +20,7 @@ import {
 
 import type { Triage, TriagePick } from './triage.schema'
 
+import { CONCURRENCY } from './concurrency'
 import { draftItemSchema } from './draft.schema'
 
 export async function draft(
@@ -28,6 +30,8 @@ export async function draft(
     const byPull = new Map(
         details.map(detail => [`${detail.label}#${detail.number}`, detail])
     )
+
+    const limit = pLimit(CONCURRENCY)
 
     const items = compact(
         await Promise.all(
@@ -44,7 +48,7 @@ export async function draft(
 
                     return { detail, pick }
                 })
-            ).map(({ detail, pick }) => draftOne(pick, detail))
+            ).map(({ detail, pick }) => limit(() => draftOne(pick, detail)))
         )
     )
 

@@ -1,11 +1,12 @@
 import { Feed } from 'feed'
 
-import type { ArchiveEntry } from './brief'
-import type { RepoConfig } from './repos'
+import type { ArchiveEntry } from '@/lib/domain/brief'
+import type { RepoConfig } from '@/lib/domain/repos'
 
-import { findRepoBySlug } from './repos'
+import { findRepoBySlug } from '@/lib/domain/repos'
+import { formatRange } from '@/lib/domain/window'
+
 import { pageUrl, SITE_DESCRIPTION, SITE_NAME } from './site'
-import { formatRange } from './window'
 
 export function buildFrameworkFeed(
     config: RepoConfig,

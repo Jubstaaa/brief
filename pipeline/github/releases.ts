@@ -1,7 +1,7 @@
 import { isWithinInterval } from 'date-fns'
 
-import type { Release } from '@/lib/brief'
-import type { RepoConfig } from '@/lib/repos'
+import type { Release } from '@/lib/domain/brief'
+import type { RepoConfig } from '@/lib/domain/repos'
 
 import { octokit } from './client'
 
