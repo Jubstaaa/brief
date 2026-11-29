@@ -7,9 +7,12 @@
     },
     "type": "module",
     "private": true,
+    "engines": {
+        "node": ">=24"
+    },
     "packageManager": "bun@1.4.4",
     "devDependencies": {
-        "@jubstaa/config": "^3.3.0",
+        "@jubstaa/config": "^3.5.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.4",
         "@types/react": "^19.3.0",
@@ -59,7 +62,7 @@
         "audit": "bun audit --audit-level=high",
         "knip": "knip",
         "jscpd": "jscpd",
-        "depcruise": "depcruise --config .dependency-cruiser.cjs app components lib pipeline scripts",
+        "depcruise": "depcruise --config .dependency-cruiser.ts app components lib pipeline scripts",
         "typecheck": "tsc --noEmit"
     },
     "overrides": {
