@@ -41,6 +41,22 @@ const config: IConfiguration = {
             severity: 'error',
             to: { path: '^pipeline/' },
         },
+        {
+            comment:
+                'lib/domain is the model shared by the site and the pipeline; it never reaches the site-only code.',
+            from: { path: '^lib/domain/' },
+            name: 'domain-does-not-import-web',
+            severity: 'error',
+            to: { path: '^lib/web/' },
+        },
+        {
+            comment:
+                'The pipeline shares only lib/domain; lib/web reads the published bucket over HTTP for the site.',
+            from: { path: '^pipeline/' },
+            name: 'pipeline-does-not-import-web',
+            severity: 'error',
+            to: { path: '^lib/web/' },
+        },
     ],
     options: {
         exclude: { path: '^([.]next|out)/' },

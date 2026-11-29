@@ -1,6 +1,6 @@
-import { readArchive } from '@/lib/archive'
-import { buildFrameworkFeed } from '@/lib/feed'
-import { findRepoBySlug, REPOS } from '@/lib/repos'
+import { findRepoBySlug, REPOS } from '@/lib/domain/repos'
+import { readArchive } from '@/lib/web/archive'
+import { buildFrameworkFeed } from '@/lib/web/feed'
 
 export const dynamic = 'force-static'
 

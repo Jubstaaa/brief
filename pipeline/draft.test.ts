@@ -13,7 +13,7 @@ import { consola } from 'consola'
 
 import type { PullDetail } from '@/pipeline/github/pulls'
 
-import { briefSchema } from '@/lib/brief'
+import { briefSchema } from '@/lib/domain/brief'
 import { MAX_CODE_BLOCKS } from '@/pipeline/inference/config'
 
 import type { TriagePick } from './triage.schema'

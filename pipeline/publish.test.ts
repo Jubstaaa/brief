@@ -9,7 +9,7 @@ import {
     test,
 } from 'bun:test'
 
-import type { Brief } from '@/lib/brief'
+import type { Brief } from '@/lib/domain/brief'
 
 import { publishBrief } from './publish'
 

@@ -1,6 +1,6 @@
-import type { ArchiveEntry, ArchiveFramework, Brief } from '@/lib/brief'
+import type { ArchiveEntry, ArchiveFramework, Brief } from '@/lib/domain/brief'
 
-import { REPOS } from '@/lib/repos'
+import { REPOS } from '@/lib/domain/repos'
 
 export function toEntry(brief: Brief): ArchiveEntry {
     return {

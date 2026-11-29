@@ -1,6 +1,6 @@
 import { toMarkdown } from 'mdast-util-to-markdown'
 
-import type { BriefItem, BriefKind } from '@/lib/brief'
+import type { BriefItem, BriefKind } from '@/lib/domain/brief'
 
 import Prose from './prose'
 

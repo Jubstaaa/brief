@@ -3,14 +3,14 @@ import {
     briefSchema,
     parseStored,
     parseStoredJson,
-} from '@/lib/brief'
+} from '@/lib/domain/brief'
 import {
     INDEX_KEY,
     SPACES_BUCKET,
     SPACES_ENDPOINT,
     SPACES_REGION,
     WEEK_KEY_PREFIX,
-} from '@/lib/spaces'
+} from '@/lib/domain/spaces'
 
 import { toEntry } from './entry'
 

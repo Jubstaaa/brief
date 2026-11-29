@@ -1,7 +1,7 @@
 import { Command } from 'commander'
 import { consola } from 'consola'
 
-import { windowFromOptions } from '@/lib/window'
+import { windowFromOptions } from '@/lib/domain/window'
 import { run } from '@/pipeline/run'
 
 interface GenerateOptions {

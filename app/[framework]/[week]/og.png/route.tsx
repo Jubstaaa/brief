@@ -1,10 +1,10 @@
 import { ImageResponse } from 'next/og'
 
-import { readBrief, readWeekParams } from '@/lib/archive'
-import { OG_SIZE } from '@/lib/og'
-import { findRepoBySlug } from '@/lib/repos'
-import { SITE_NAME } from '@/lib/site'
-import { formatRange } from '@/lib/window'
+import { findRepoBySlug } from '@/lib/domain/repos'
+import { formatRange } from '@/lib/domain/window'
+import { readBrief, readWeekParams } from '@/lib/web/archive'
+import { OG_SIZE } from '@/lib/web/og'
+import { SITE_NAME } from '@/lib/web/site'
 
 export const dynamic = 'force-static'
 

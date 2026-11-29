@@ -3,8 +3,8 @@ import { compact } from 'es-toolkit'
 
 import type { PullDetail } from '@/pipeline/github/pulls'
 
-import { type BriefItem, codeLangSchema } from '@/lib/brief'
-import { findRepo } from '@/lib/repos'
+import { type BriefItem, codeLangSchema } from '@/lib/domain/brief'
+import { findRepo } from '@/lib/domain/repos'
 import { complete } from '@/pipeline/inference/client'
 import {
     DRAFT_MAX_TOKENS,

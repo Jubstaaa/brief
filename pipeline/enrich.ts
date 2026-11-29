@@ -4,7 +4,7 @@ import { compact, uniqBy } from 'es-toolkit'
 import type { RepoCommits } from '@/pipeline/github/commits'
 import type { PullDetail } from '@/pipeline/github/pulls'
 
-import { findRepo } from '@/lib/repos'
+import { findRepo } from '@/lib/domain/repos'
 import { fetchPullDetail } from '@/pipeline/github/pulls'
 
 import type { Triage } from './triage.schema'

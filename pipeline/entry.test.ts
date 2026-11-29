@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { Brief, BriefItem } from '@/lib/brief'
+import type { Brief, BriefItem } from '@/lib/domain/brief'
 
 import { toEntry } from './entry'
 
