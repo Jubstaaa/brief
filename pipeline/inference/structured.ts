@@ -16,7 +16,7 @@ export interface CompleteOptions<T> {
 
 type ReasoningEffort = 'high' | 'low' | 'medium' | 'none'
 
-export async function completeWith<T>(
+export async function completeStructuredWith<T>(
     client: OpenAI,
     options: CompleteOptions<T>
 ): Promise<T> {

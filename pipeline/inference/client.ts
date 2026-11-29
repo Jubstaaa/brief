@@ -3,12 +3,17 @@ import OpenAI from 'openai'
 import type { CompleteOptions } from './structured'
 
 import { INFERENCE_BASE_URL, MAX_RETRIES, REQUEST_TIMEOUT_MS } from './config'
-import { completeWith } from './structured'
+import { completeStructuredWith } from './structured'
+import { completeFromTextWith } from './text'
 
 let cached: OpenAI | undefined
 
-export function complete<T>(options: CompleteOptions<T>): Promise<T> {
-    return completeWith(client(), options)
+export function completeFromText<T>(options: CompleteOptions<T>): Promise<T> {
+    return completeFromTextWith(client(), options)
+}
+
+export function completeStructured<T>(options: CompleteOptions<T>): Promise<T> {
+    return completeStructuredWith(client(), options)
 }
 
 function client(): OpenAI {

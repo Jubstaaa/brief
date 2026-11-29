@@ -53,6 +53,10 @@ week's file.
 | `SPACES_BUCKET`         | both        | defaults to `brief-weekly`                            |
 | `SPACES_REGION`         | both        | defaults to `fra1`                                    |
 
+### Model output parsing
+
+Triage (`glm-5.3-flash`) uses `completeStructured`: OpenAI structured outputs (`response_format: json_schema` through `zodResponseFormat`), because the [DigitalOcean models table](https://docs.digitalocean.com/products/inference/details/models/) lists Structured outputs for it. Drafting (`kimi-k2.6`) uses `completeFromText`: plain chat completion, JSON extracted from the text and checked with the zod schema, because the same table does not list Structured outputs for Kimi K2.6. Switching `BRIEF_DRAFT_MODEL` to a model that lists Structured outputs is the cue to move drafting to `completeStructured`.
+
 ## How it works
 
 ```

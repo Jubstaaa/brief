@@ -4,7 +4,7 @@ import pLimit from 'p-limit'
 import type { RepoCommits } from '@/pipeline/github/commits'
 
 import { findRepo } from '@/lib/domain/repos'
-import { complete } from '@/pipeline/inference/client'
+import { completeStructured } from '@/pipeline/inference/client'
 import {
     TRIAGE_MAX_TOKENS,
     TRIAGE_MODEL,
@@ -50,7 +50,7 @@ async function triageRepo(repo: RepoCommits): Promise<Triage> {
 
     const framework = findRepo(repo.label)?.title ?? repo.label
 
-    const result = await complete({
+    const result = await completeStructured({
         maxTokens: TRIAGE_MAX_TOKENS,
         model: TRIAGE_MODEL,
         reasoningEffort: TRIAGE_REASONING_EFFORT,

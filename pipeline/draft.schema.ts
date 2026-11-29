@@ -7,7 +7,7 @@ export const draftItemSchema = z.object({
             lang: z.string().min(1),
             snippet: z.string().min(1),
         })
-        .nullable(),
+        .nullish(),
     detail: z.string().min(1),
     headline: z.string().min(1),
 })

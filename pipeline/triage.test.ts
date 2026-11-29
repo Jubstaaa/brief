@@ -5,7 +5,10 @@ import type { Commit, RepoCommits } from '@/pipeline/github/commits'
 const complete = mock()
 
 const client = await import('./inference/client')
-await mock.module('./inference/client', () => ({ ...client, complete }))
+await mock.module('./inference/client', () => ({
+    ...client,
+    completeStructured: complete,
+}))
 
 const { triage } = await import('./triage')
 const { CONCURRENCY } = await import('./concurrency')
