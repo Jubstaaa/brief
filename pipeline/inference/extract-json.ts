@@ -1,5 +1,5 @@
 export function extractJson(raw: string): unknown {
-    const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(raw)
+    const fenced = /```(?:json)?([\s\S]*?)```/.exec(raw)
     const candidate = fenced?.[1] ?? raw
     const start = candidate.indexOf('{')
     const end = candidate.lastIndexOf('}')
