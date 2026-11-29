@@ -1,39 +1,14 @@
-import type { z } from 'zod'
-
 import OpenAI from 'openai'
-import { zodResponseFormat } from 'openai/helpers/zod'
 
-import { recordUsage, unwrap } from './completion-result'
+import type { CompleteOptions } from './structured'
+
 import { INFERENCE_BASE_URL, MAX_RETRIES, REQUEST_TIMEOUT_MS } from './config'
-
-export type ReasoningEffort = 'high' | 'low' | 'medium' | 'none'
+import { completeWith } from './structured'
 
 let cached: OpenAI | undefined
 
-export async function complete<T>(options: {
-    maxTokens: number
-    model: string
-    reasoningEffort?: ReasoningEffort
-    schema: z.ZodType<T>
-    system: string
-    user: string
-}): Promise<T> {
-    const completion = await client().chat.completions.parse({
-        max_completion_tokens: options.maxTokens,
-        messages: [
-            { content: options.system, role: 'system' },
-            { content: options.user, role: 'user' },
-        ],
-        model: options.model,
-        response_format: zodResponseFormat(options.schema, 'response'),
-        ...(options.reasoningEffort
-            ? { reasoning_effort: options.reasoningEffort }
-            : {}),
-    })
-
-    recordUsage(completion.usage)
-
-    return unwrap(completion, options.model)
+export function complete<T>(options: CompleteOptions<T>): Promise<T> {
+    return completeWith(client(), options)
 }
 
 function client(): OpenAI {
