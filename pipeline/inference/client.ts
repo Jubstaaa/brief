@@ -1,22 +1,12 @@
-import OpenAI from 'openai'
-import { z } from 'zod'
+import type { z } from 'zod'
 
+import OpenAI from 'openai'
+import { zodResponseFormat } from 'openai/helpers/zod'
+
+import { recordUsage, unwrap } from './completion-result'
 import { INFERENCE_BASE_URL, MAX_RETRIES, REQUEST_TIMEOUT_MS } from './config'
-import { extractJson } from './extract-json'
 
 export type ReasoningEffort = 'high' | 'low' | 'medium' | 'none'
-
-export interface UsageTotals {
-    calls: number
-    inputTokens: number
-    outputTokens: number
-}
-
-const totals: UsageTotals = { calls: 0, inputTokens: 0, outputTokens: 0 }
-
-export function usageTotals(): UsageTotals {
-    return { ...totals }
-}
 
 let cached: OpenAI | undefined
 
@@ -28,42 +18,22 @@ export async function complete<T>(options: {
     system: string
     user: string
 }): Promise<T> {
-    const completion = await client().chat.completions.create({
+    const completion = await client().chat.completions.parse({
         max_completion_tokens: options.maxTokens,
         messages: [
             { content: options.system, role: 'system' },
             { content: options.user, role: 'user' },
         ],
         model: options.model,
+        response_format: zodResponseFormat(options.schema, 'response'),
         ...(options.reasoningEffort
             ? { reasoning_effort: options.reasoningEffort }
             : {}),
     })
 
-    totals.calls += 1
-    totals.inputTokens += completion.usage?.prompt_tokens ?? 0
-    totals.outputTokens += completion.usage?.completion_tokens ?? 0
+    recordUsage(completion.usage)
 
-    const choice = completion.choices[0]
-    const content = choice?.message.content
-
-    if (!content) {
-        throw new Error(
-            `${options.model} returned no content (finish_reason: ${choice?.finish_reason ?? 'unknown'}, ` +
-                `completion tokens: ${completion.usage?.completion_tokens ?? 0}). ` +
-                'Reasoning models can spend the whole budget before emitting an answer — raise max_tokens.'
-        )
-    }
-
-    const parsed = options.schema.safeParse(extractJson(content))
-
-    if (!parsed.success) {
-        throw new Error(
-            `${options.model} schema mismatch: ${z.prettifyError(parsed.error)}`
-        )
-    }
-
-    return parsed.data
+    return unwrap(completion, options.model)
 }
 
 function client(): OpenAI {

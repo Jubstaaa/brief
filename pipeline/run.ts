@@ -7,7 +7,7 @@ import type { RepoCommits } from '@/pipeline/github/commits'
 import { REPOS } from '@/lib/repos'
 import { fetchCommits } from '@/pipeline/github/commits'
 import { fetchReleases } from '@/pipeline/github/releases'
-import { usageTotals } from '@/pipeline/inference/client'
+import { usageTotals } from '@/pipeline/inference/completion-result'
 import {
     DRAFT_MODEL,
     INPUT_USD_PER_MTOK,
