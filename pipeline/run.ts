@@ -16,6 +16,7 @@ import {
     TRIAGE_MODEL,
 } from '@/pipeline/inference/config'
 
+import { assertComplete } from './completeness'
 import { CONCURRENCY } from './concurrency'
 import { draft } from './draft'
 import { enrich } from './enrich'
@@ -23,6 +24,11 @@ import { publishBrief } from './publish'
 import { triage } from './triage'
 
 const NO_ITEMS: BriefItem[] = []
+
+interface Summary {
+    items: BriefItem[]
+    skipped: Brief['skipped']
+}
 
 export async function run(window: BriefWindow, dryRun: boolean): Promise<void> {
     consola.info(
@@ -46,7 +52,8 @@ export async function run(window: BriefWindow, dryRun: boolean): Promise<void> {
     ).flat()
     consola.info(`releases in window: ${releases.length || 'none'}`)
 
-    const brief = assemble(window, repos, releases, await summarise(repos))
+    const summary = await summarise(repos)
+    const brief = assemble(window, repos, releases, summary)
 
     await publishBrief(brief)
     const { calls, costUsd, inputTokens, outputTokens } = brief.usage
@@ -63,8 +70,9 @@ function assemble(
     window: BriefWindow,
     repos: RepoCommits[],
     releases: Brief['releases'],
-    written: BriefItem[]
+    summary: Summary
 ): Brief {
+    const written = summary.items
     return {
         commits: repos.flatMap(repo =>
             repo.kept.map(commit => ({
@@ -84,6 +92,7 @@ function assemble(
         quiet: written.length === 0,
         releases,
         since: window.since,
+        skipped: summary.skipped,
         until: window.until,
         usage: buildUsage(),
         week: window.week,
@@ -134,13 +143,16 @@ function reportDryRun(repos: RepoCommits[]): void {
     }
 }
 
-async function summarise(repos: RepoCommits[]): Promise<BriefItem[]> {
+const NOTHING: Summary = { items: NO_ITEMS, skipped: { draft: 0, triage: 0 } }
+
+async function summarise(repos: RepoCommits[]): Promise<Summary> {
     const kept = repos.reduce((total, repo) => total + repo.kept.length, 0)
 
-    if (kept === 0) return NO_ITEMS
+    if (kept === 0) return NOTHING
 
     consola.start('triaging')
     const triaged = await triage(repos)
+    assertComplete('triage', triaged.failed, repos.length)
     consola.success(`picked ${triaged.picks.length} relevant changes`)
 
     consola.start('fetching pull request detail')
@@ -151,5 +163,11 @@ async function summarise(repos: RepoCommits[]): Promise<BriefItem[]> {
     const written = await draft(triaged, details)
     consola.success(`wrote ${written.length} items`)
 
-    return written
+    const skippedDrafts = triaged.picks.length - written.length
+    assertComplete('drafting', skippedDrafts, triaged.picks.length)
+
+    return {
+        items: written,
+        skipped: { draft: skippedDrafts, triage: triaged.failed },
+    }
 }

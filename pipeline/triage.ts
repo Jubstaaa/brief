@@ -18,7 +18,7 @@ import {
 import { CONCURRENCY } from './concurrency'
 import { repoTriageSchema, type Triage } from './triage.schema'
 
-const EMPTY: Triage = { picks: [] }
+const EMPTY: Triage = { failed: 0, picks: [] }
 
 export async function triage(repos: RepoCommits[]): Promise<Triage> {
     let failures = 0
@@ -42,7 +42,7 @@ export async function triage(repos: RepoCommits[]): Promise<Triage> {
         )
     }
 
-    return { picks }
+    return { failed: failures, picks }
 }
 
 async function triageRepo(repo: RepoCommits): Promise<Triage> {
@@ -60,6 +60,7 @@ async function triageRepo(repo: RepoCommits): Promise<Triage> {
     })
 
     return {
+        failed: 0,
         picks: result.picks.map(pick => ({ ...pick, repo: repo.label })),
     }
 }

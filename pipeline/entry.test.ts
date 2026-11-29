@@ -28,6 +28,7 @@ const brief: Brief = {
     quiet: false,
     releases: [],
     since: '2026-07-21T06:00:00.000Z',
+    skipped: { draft: 0, triage: 0 },
     until: '2026-07-28T06:00:00.000Z',
     usage: { calls: 0, inputTokens: 0, outputTokens: 0 },
     week: '2026-07-28',

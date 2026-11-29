@@ -63,6 +63,12 @@ export const briefSchema = z.object({
     quiet: z.boolean(),
     releases: z.array(releaseSchema),
     since: z.iso.datetime(),
+    skipped: z
+        .object({
+            draft: z.number().int().nonnegative(),
+            triage: z.number().int().nonnegative(),
+        })
+        .default({ draft: 0, triage: 0 }),
     until: z.iso.datetime(),
     usage: briefUsageSchema,
     week: z.iso.date(),
