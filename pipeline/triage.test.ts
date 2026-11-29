@@ -8,6 +8,7 @@ const client = await import('./inference/client')
 await mock.module('./inference/client', () => ({ ...client, complete }))
 
 const { triage } = await import('./triage')
+const { CONCURRENCY } = await import('./concurrency')
 
 function repo(label: string, titles: string[]): RepoCommits {
     const kept: Commit[] = titles.map(title => ({
@@ -47,5 +48,24 @@ describe('triage', () => {
         const result = await triage([repo('react', []), repo('expo', [])])
 
         expect(result.picks).toHaveLength(0)
+    })
+
+    test('never triages more than CONCURRENCY repos at once', async () => {
+        let running = 0
+        let peak = 0
+        complete.mockImplementation(async () => {
+            running += 1
+            peak = Math.max(peak, running)
+            await Bun.sleep(5)
+            running -= 1
+            return { picks: [] }
+        })
+        const repos = Array.from({ length: CONCURRENCY * 2 }, (_, i) =>
+            repo(`r${i}`, ['a'])
+        )
+
+        await triage(repos)
+
+        expect(peak).toBe(CONCURRENCY)
     })
 })
