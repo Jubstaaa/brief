@@ -1,6 +1,8 @@
 import pLimit from 'p-limit'
 
 import {
+    type ArchiveEntry,
+    archiveSchema,
     type Brief,
     briefSchema,
     parseStored,
@@ -41,23 +43,7 @@ export async function publishBrief(brief: Brief): Promise<void> {
     const key = weekKey(brief.week)
     const checked = parseStored(briefSchema, key, brief)
 
-    const listed = await spaces.list({ prefix: WEEK_KEY_PREFIX })
-    const storedKeys = (listed.contents ?? [])
-        .map(object => object.key)
-        .filter(stored => stored.endsWith('.json') && stored !== key)
-
-    const limit = pLimit(CONCURRENCY)
-    const stored = await Promise.all(
-        storedKeys.map(key =>
-            limit(async () =>
-                parseStoredJson(briefSchema, key, await spaces.file(key).text())
-            )
-        )
-    )
-
-    const index = [checked, ...stored]
-        .map(toEntry)
-        .sort((a, b) => b.week.localeCompare(a.week))
+    const index = await upsertIndex(spaces, key, toEntry(checked))
 
     await spaces.write(
         key,
@@ -69,6 +55,64 @@ export async function publishBrief(brief: Brief): Promise<void> {
         `${JSON.stringify(index, null, 2)}\n`,
         PUBLIC_JSON
     )
+}
+
+function parseJsonOrUndefined(text: string): unknown {
+    try {
+        return JSON.parse(text)
+    } catch {
+        return undefined
+    }
+}
+
+async function readIndex(
+    spaces: Bun.S3Client
+): Promise<ArchiveEntry[] | undefined> {
+    const text = await spaces
+        .file(INDEX_KEY)
+        .text()
+        .catch(() => '')
+    const parsed = archiveSchema.safeParse(parseJsonOrUndefined(text))
+
+    return parsed.success ? parsed.data : undefined
+}
+
+async function rebuildEntries(
+    spaces: Bun.S3Client,
+    currentKey: string
+): Promise<ArchiveEntry[]> {
+    const listed = await spaces.list({ prefix: WEEK_KEY_PREFIX })
+    const storedKeys = (listed.contents ?? [])
+        .map(object => object.key)
+        .filter(stored => stored.endsWith('.json') && stored !== currentKey)
+
+    const limit = pLimit(CONCURRENCY)
+    const stored = await Promise.all(
+        storedKeys.map(storedKey =>
+            limit(async () =>
+                parseStoredJson(
+                    briefSchema,
+                    storedKey,
+                    await spaces.file(storedKey).text()
+                )
+            )
+        )
+    )
+
+    return stored.map(toEntry)
+}
+
+async function upsertIndex(
+    spaces: Bun.S3Client,
+    key: string,
+    entry: ArchiveEntry
+): Promise<ArchiveEntry[]> {
+    const existing = await readIndex(spaces)
+    const others =
+        existing?.filter(item => item.week !== entry.week) ??
+        (await rebuildEntries(spaces, key))
+
+    return [entry, ...others].sort((a, b) => b.week.localeCompare(a.week))
 }
 
 function weekKey(week: string): string {

@@ -11,6 +11,7 @@ import {
 
 import type { Brief } from '@/lib/domain/brief'
 
+import { toEntry } from './entry'
 import { publishBrief } from './publish'
 
 function week(label: string): Brief {
@@ -77,6 +78,43 @@ afterEach(() => {
 describe('publishBrief', () => {
     test('writes the week and rebuilds the index newest first', async () => {
         bucket.set('weeks/2026-11-10.json', JSON.stringify(week('2026-11-10')))
+
+        await publishBrief(week('2026-11-17'))
+
+        const index = JSON.parse(bucket.get('index.json') ?? '[]') as {
+            week: string
+        }[]
+        expect(index.map(entry => entry.week)).toEqual([
+            '2026-11-17',
+            '2026-11-10',
+        ])
+    })
+
+    test('upserts into an existing index without reading the stored weeks', async () => {
+        bucket.set('weeks/2026-11-03.json', '{"corrupt":')
+        bucket.set(
+            'index.json',
+            JSON.stringify([
+                toEntry(week('2026-11-10')),
+                toEntry(week('2026-11-03')),
+            ])
+        )
+
+        await publishBrief(week('2026-11-17'))
+
+        const index = JSON.parse(bucket.get('index.json') ?? '[]') as {
+            week: string
+        }[]
+        expect(index.map(entry => entry.week)).toEqual([
+            '2026-11-17',
+            '2026-11-10',
+            '2026-11-03',
+        ])
+    })
+
+    test('rebuilds the index when the stored one is corrupt', async () => {
+        bucket.set('weeks/2026-11-10.json', JSON.stringify(week('2026-11-10')))
+        bucket.set('index.json', '[{"week":1}]')
 
         await publishBrief(week('2026-11-17'))
 
