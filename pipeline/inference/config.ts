@@ -17,11 +17,15 @@ function usdPerMtok(variable: string): number | undefined {
 export const INFERENCE_BASE_URL =
     process.env.DO_INFERENCE_BASE_URL ?? 'https://inference.do-ai.run/v1'
 
-export const TRIAGE_MODEL = process.env.BRIEF_TRIAGE_MODEL ?? 'glm-5.3-flash'
+export const PROVIDER_NAME = 'digitalocean'
+
+export const FALLBACK_MODEL = 'router:general'
+
+export const TRIAGE_MODEL = process.env.BRIEF_TRIAGE_MODEL ?? 'router:general'
 
 export const TRIAGE_REASONING_EFFORT = 'low' as const
 
-export const DRAFT_MODEL = process.env.BRIEF_DRAFT_MODEL ?? 'kimi-k2.6'
+export const DRAFT_MODEL = process.env.BRIEF_DRAFT_MODEL ?? 'router:writing'
 
 export const OUTPUT_LANGUAGE = process.env.BRIEF_LANGUAGE ?? 'Turkish'
 

@@ -47,8 +47,8 @@ Copy `.env.example` to `.env` and fill in the keys; Bun and Next.js load it auto
 | `DO_INFERENCE_API_KEY`   | model calls | DigitalOcean Gradient model access key                            |
 | `DO_INFERENCE_BASE_URL`  | model calls | defaults to `https://inference.do-ai.run/v1`                      |
 | `GITHUB_TOKEN`           | GitHub API  | optional locally; without it you get 60 requests/hour             |
-| `BRIEF_TRIAGE_MODEL`     | model calls | defaults to `glm-5.3-flash`                                       |
-| `BRIEF_DRAFT_MODEL`      | model calls | defaults to `kimi-k2.6`                                           |
+| `BRIEF_TRIAGE_MODEL`     | model calls | defaults to `router:general`                                      |
+| `BRIEF_DRAFT_MODEL`      | model calls | defaults to `router:writing`                                      |
 | `BRIEF_LANGUAGE`         | model calls | output language, defaults to `Turkish`                            |
 | `SPACES_KEY`             | publishing  | Spaces access key, scoped to the bucket                           |
 | `SPACES_SECRET`          | publishing  | Spaces secret key                                                 |
@@ -58,9 +58,11 @@ Copy `.env.example` to `.env` and fill in the keys; Bun and Next.js load it auto
 | `SPACES_PUBLIC_BASE_URL` | both        | defaults to the bucket's public Spaces URL                        |
 | `BRIEF_SITE_URL`         | build       | canonical site URL, defaults to `https://brief.ilkerbalcilar.com` |
 
-### Model output parsing
+### Model calls
 
-Triage (`glm-5.3-flash`) uses `completeStructured`: OpenAI structured outputs (`response_format: json_schema` through `zodResponseFormat`), because the [DigitalOcean models table](https://docs.digitalocean.com/products/inference/details/models/) lists Structured outputs for it. Drafting (`kimi-k2.6`) uses `completeFromText`: plain chat completion, JSON extracted from the text and checked with the zod schema, because the same table does not list Structured outputs for Kimi K2.6. Switching `BRIEF_DRAFT_MODEL` to a model that lists Structured outputs is the cue to move drafting to `completeStructured`.
+Every call goes through `complete` in `pipeline/inference/client.ts`: the Vercel AI SDK (`ai` with `@ai-sdk/openai-compatible`) `generateText` with `Output.object({ schema })`. The zod schema validates the answer, `extractJsonMiddleware` strips code fences, and the SDK retries rate limits and server errors with backoff. The request asks for `json_object`, never provider-side `json_schema`, so one code path serves every model, including DigitalOcean's model routers.
+
+By default triage uses `router:general` and drafting uses `router:writing`, which DigitalOcean resolves to a current model. Set `BRIEF_TRIAGE_MODEL` or `BRIEF_DRAFT_MODEL` to pin a model. When a pinned model answers `404 model not found`, the call is retried once with `router:general` and a warning names the model that was dropped.
 
 ## How it works
 
@@ -96,7 +98,8 @@ When a build or a weekly run fails on the archive, the error starts with the buc
 (`weeks/2026-11-17.json: …`). Fix that object in the bucket, or delete it and run
 `bun run generate` (or the weekly workflow) so `index.json` is rebuilt without it. If only the
 deploy of a weekly run failed (for example a Spaces timeout), use "Re-run failed jobs": that
-dispatches the deploy again without calling the model again.
+dispatches the deploy again without calling the model again. The generate step runs twice before
+it gives up, and a failed run opens (or comments on) the "Weekly brief failed" issue.
 
 ## Development
 

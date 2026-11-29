@@ -31,9 +31,11 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2"
     },
     "dependencies": {
+        "@ai-sdk/openai-compatible": "^3.0.93",
         "@date-fns/tz": "^1.5.0",
         "@icons-pack/react-simple-icons": "^13.15.1",
         "@tailwindcss/typography": "^0.5.20",
+        "ai": "^7.0.183",
         "date-fns": "^4.4.0",
         "es-toolkit": "^1.53.2",
         "feed": "^6.0.0",
@@ -41,7 +43,6 @@
         "mdast-util-to-markdown": "^2.2.4",
         "next": "16.4.6",
         "octokit": "^5.0.5",
-        "openai": "^7.60.0",
         "p-limit": "^7.3.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",

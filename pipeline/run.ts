@@ -8,13 +8,13 @@ import type { RepoCommits } from '@/pipeline/github/commits'
 import { REPOS } from '@/lib/domain/repos'
 import { fetchCommits } from '@/pipeline/github/commits'
 import { fetchReleases } from '@/pipeline/github/releases'
-import { usageTotals } from '@/pipeline/inference/completion-result'
 import {
     DRAFT_MODEL,
     INPUT_USD_PER_MTOK,
     OUTPUT_USD_PER_MTOK,
     TRIAGE_MODEL,
 } from '@/pipeline/inference/config'
+import { usageTotals } from '@/pipeline/inference/usage'
 
 import { assertComplete } from './completeness'
 import { CONCURRENCY } from './concurrency'
@@ -22,8 +22,6 @@ import { draft } from './draft'
 import { enrich } from './enrich'
 import { publishBrief } from './publish'
 import { triage } from './triage'
-
-const NO_ITEMS: BriefItem[] = []
 
 interface Summary {
     items: BriefItem[]
@@ -143,7 +141,7 @@ function reportDryRun(repos: RepoCommits[]): void {
     }
 }
 
-const NOTHING: Summary = { items: NO_ITEMS, skipped: { draft: 0, triage: 0 } }
+const NOTHING: Summary = { items: [], skipped: { draft: 0, triage: 0 } }
 
 async function summarise(repos: RepoCommits[]): Promise<Summary> {
     const kept = repos.reduce((total, repo) => total + repo.kept.length, 0)

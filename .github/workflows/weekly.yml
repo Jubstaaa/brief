@@ -56,7 +56,48 @@ jobs:
                   [ -n "$SINCE" ] && args+=("--since=$SINCE")
                   [ -n "$UNTIL" ] && args+=("--until=$UNTIL")
                   [ -n "$WEEK" ] && args+=("--week=$WEEK")
-                  bun run scripts/generate.ts "${args[@]}"
+                  set -o pipefail
+                  for attempt in 1 2; do
+                      if bun run scripts/generate.ts "${args[@]}" 2>&1 | tee generate.log; then
+                          exit 0
+                      fi
+                      echo "::warning title=Generate attempt $attempt failed::$(grep -E '\[error\]' generate.log | tail -1)"
+                      [ "$attempt" = 1 ] && sleep 120
+                  done
+                  {
+                      echo '### Weekly generate failed after two attempts'
+                      echo
+                      grep -E '\[(error|warn)\]' generate.log | tail -20 | sed 's/^/    /'
+                  } >> "$GITHUB_STEP_SUMMARY"
+                  exit 1
+
+    alert:
+        needs: generate
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            issues: write
+        steps:
+            - name: Open or update the weekly-failure issue
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+                  TITLE: Weekly brief failed
+              run: |
+                  body="Run: $RUN_URL. No week was published; the run summary lists the last model errors. Re-run failed jobs once the cause is fixed."
+                  gh label create weekly-failure --force --color B60205 \
+                      --description 'Opened by the weekly workflow'
+                  existing=$(gh issue list --state open --author app/github-actions \
+                      --label weekly-failure --search "\"$TITLE\" in:title" \
+                      --json number,author \
+                      --jq '[.[] | select(.author.is_bot and .author.login == "app/github-actions")][0].number // empty')
+                  if [ -n "$existing" ]; then
+                      gh issue comment "$existing" --body "$body"
+                  else
+                      gh issue create --title "$TITLE" --body "$body" --label weekly-failure
+                  fi
 
     publish:
         needs: generate

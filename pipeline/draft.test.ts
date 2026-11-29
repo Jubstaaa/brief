@@ -14,6 +14,7 @@ import { consola } from 'consola'
 import type { PullDetail } from '@/pipeline/github/pulls'
 
 import { briefSchema } from '@/lib/domain/brief'
+import * as client from '@/pipeline/inference/client'
 import { MAX_CODE_BLOCKS } from '@/pipeline/inference/config'
 
 import type { TriagePick } from './triage.schema'
@@ -21,12 +22,6 @@ import type { TriagePick } from './triage.schema'
 import { CONCURRENCY } from './concurrency'
 
 const complete = mock()
-
-const client = await import('@/pipeline/inference/client')
-await mock.module('@/pipeline/inference/client', () => ({
-    ...client,
-    completeFromText: complete,
-}))
 
 const { draft } = await import('./draft')
 
@@ -55,6 +50,7 @@ const written = {
 
 beforeEach(() => {
     complete.mockReset()
+    spyOn(client, 'complete').mockImplementation(complete)
 })
 
 afterEach(() => {
