@@ -78,7 +78,7 @@ The split is deliberate: publishing needs write credentials, but the objects are
 so `next build` fetches them over plain HTTPS with no credentials at all.
 
 Neither side trusts the bucket. `index.json` and every week it lists are checked against the
-schema in `lib/brief.ts` (dates, item kinds, `https://github.com` links only), and a missing or
+schema in `lib/domain/brief.ts` (dates, item kinds, `https://github.com` links only), and a missing or
 invalid file fails the build instead of deploying a site with weeks missing, so a brand-new
 bucket needs one `bun run generate` before the first deploy. `publish` checks the new week and
 every stored week before it writes anything.
@@ -96,14 +96,15 @@ dispatches the deploy again without calling the model again.
 ```
 app/        routes (Next.js App Router); week-page parts live in app/[framework]/[week]/_components
 components/ the JSON-LD tag, shared by every route
-lib/        what the site imports: archive reads, feeds, URLs, repos, week windows
+lib/domain/ model shared by the site and the pipeline: brief schema, repos, week windows, Spaces constants
+lib/web/    site only: archive reads, feeds, URLs, OG data
 pipeline/   build-time generation: GitHub, model calls, schemas, publishing (needs secrets)
 scripts/    the generate CLI
 ```
 
 ### Adding a repo
 
-One entry in `REPOS` in `lib/repos.ts`:
+One entry in `REPOS` in `lib/domain/repos.ts`:
 
 ```ts
 {

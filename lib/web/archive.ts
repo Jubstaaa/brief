@@ -6,8 +6,12 @@ import {
     type Brief,
     briefSchema,
     parseStoredJson,
-} from './brief'
-import { INDEX_KEY, SPACES_PUBLIC_BASE_URL, WEEK_KEY_PREFIX } from './spaces'
+} from '@/lib/domain/brief'
+import {
+    INDEX_KEY,
+    SPACES_PUBLIC_BASE_URL,
+    WEEK_KEY_PREFIX,
+} from '@/lib/domain/spaces'
 
 export async function readArchive(): Promise<ArchiveEntry[]> {
     return fetchJson(INDEX_KEY, archiveSchema)

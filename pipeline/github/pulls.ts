@@ -1,4 +1,4 @@
-import type { RepoConfig } from '@/lib/repos'
+import type { RepoConfig } from '@/lib/domain/repos'
 
 import { octokit } from './client'
 

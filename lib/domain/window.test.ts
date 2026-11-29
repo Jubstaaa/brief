@@ -224,6 +224,18 @@ describe('windowFromOptions', () => {
         ).toThrow('since must be before until')
     })
 
+    test('rejects the same instant written with different offsets', () => {
+        expect(() =>
+            windowFromOptions(
+                {
+                    since: '2026-07-28T09:00:00+03:00',
+                    until: '2026-07-28T06:00:00Z',
+                },
+                now
+            )
+        ).toThrow('since must be before until')
+    })
+
     test.each([
         ['since', { since: '2026-07-24T06:00:00Z' }],
         ['until', { until: '2026-07-24T06:00:00Z' }],

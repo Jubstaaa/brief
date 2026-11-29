@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { ArchiveEntry } from './brief'
+import type { ArchiveEntry } from '@/lib/domain/brief'
+
+import { findRepoBySlug } from '@/lib/domain/repos'
 
 import { buildFrameworkFeed, buildSiteFeed } from './feed'
-import { findRepoBySlug } from './repos'
 import { SITE_URL } from './site'
 
 const entries: ArchiveEntry[] = [

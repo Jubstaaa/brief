@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
 
-import { readArchive } from '@/lib/archive'
-import { REPOS } from '@/lib/repos'
-import { pageUrl } from '@/lib/site'
+import { REPOS } from '@/lib/domain/repos'
+import { readArchive } from '@/lib/web/archive'
+import { pageUrl } from '@/lib/web/site'
 
 export const dynamic = 'force-static'
 

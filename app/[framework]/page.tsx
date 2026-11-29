@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import JsonLd from '@/components/json-ld'
-import { readArchive } from '@/lib/archive'
-import { findRepoBySlug, REPOS } from '@/lib/repos'
-import { pageUrl, SITE_NAME } from '@/lib/site'
-import { formatRange } from '@/lib/window'
+import { findRepoBySlug, REPOS } from '@/lib/domain/repos'
+import { formatRange } from '@/lib/domain/window'
+import { readArchive } from '@/lib/web/archive'
+import { pageUrl, SITE_NAME } from '@/lib/web/site'
 
 export interface FrameworkPageProps {
     params: Promise<{ framework: string }>

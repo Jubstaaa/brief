@@ -8,8 +8,8 @@ import {
     test,
 } from 'bun:test'
 
-import { type Brief, briefSchema } from '@/lib/brief'
-import { REPOS } from '@/lib/repos'
+import { type Brief, briefSchema } from '@/lib/domain/brief'
+import { REPOS } from '@/lib/domain/repos'
 import * as commits from '@/pipeline/github/commits'
 import * as releases from '@/pipeline/github/releases'
 

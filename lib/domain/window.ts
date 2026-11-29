@@ -84,20 +84,22 @@ export function windowFromOptions(
     const resolved = resolveWindow(now)
     const since = parsed.data.since ?? resolved.since
     const until = parsed.data.until ?? resolved.until
+    const sinceDate = new Date(since)
+    const untilDate = new Date(until)
 
-    const week = format(inZone(new Date(until)), 'yyyy-MM-dd')
+    const week = format(inZone(untilDate), 'yyyy-MM-dd')
 
-    if (since >= until) {
+    if (sinceDate >= untilDate) {
         throw new Error(`since must be before until (${since} >= ${until})`)
     }
 
-    if (isAfter(new Date(until), addDays(new Date(since), MAX_WINDOW_DAYS))) {
+    if (isAfter(untilDate, addDays(sinceDate, MAX_WINDOW_DAYS))) {
         throw new Error(
             `the window is longer than ${MAX_WINDOW_DAYS} days (${since} -> ${until})`
         )
     }
 
-    if (new Date(until) > now) {
+    if (untilDate > now) {
         throw new Error(`until ${until} is in the future`)
     }
 

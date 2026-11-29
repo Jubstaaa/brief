@@ -2,7 +2,7 @@ import { consola } from 'consola'
 
 import type { RepoCommits } from '@/pipeline/github/commits'
 
-import { findRepo } from '@/lib/repos'
+import { findRepo } from '@/lib/domain/repos'
 import { complete } from '@/pipeline/inference/client'
 import {
     TRIAGE_MAX_TOKENS,

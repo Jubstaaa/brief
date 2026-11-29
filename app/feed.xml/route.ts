@@ -1,5 +1,5 @@
-import { readArchive } from '@/lib/archive'
-import { buildSiteFeed } from '@/lib/feed'
+import { readArchive } from '@/lib/web/archive'
+import { buildSiteFeed } from '@/lib/web/feed'
 
 export const dynamic = 'force-static'
 

@@ -1,10 +1,10 @@
 import { consola } from 'consola'
 
-import type { Brief, BriefItem, BriefUsage } from '@/lib/brief'
-import type { BriefWindow } from '@/lib/window'
+import type { Brief, BriefItem, BriefUsage } from '@/lib/domain/brief'
+import type { BriefWindow } from '@/lib/domain/window'
 import type { RepoCommits } from '@/pipeline/github/commits'
 
-import { REPOS } from '@/lib/repos'
+import { REPOS } from '@/lib/domain/repos'
 import { fetchCommits } from '@/pipeline/github/commits'
 import { fetchReleases } from '@/pipeline/github/releases'
 import { usageTotals } from '@/pipeline/inference/client'

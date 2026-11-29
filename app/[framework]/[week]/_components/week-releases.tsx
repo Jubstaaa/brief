@@ -1,4 +1,4 @@
-import type { Release } from '@/lib/brief'
+import type { Release } from '@/lib/domain/brief'
 
 export interface WeekReleasesProps {
     releases: Release[]

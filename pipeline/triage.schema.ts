@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { BRIEF_KINDS, type BriefKind } from '@/lib/brief'
+import { BRIEF_KINDS, type BriefKind } from '@/lib/domain/brief'
 
 const briefKindSchema = z.enum(BRIEF_KINDS)
 
