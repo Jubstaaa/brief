@@ -42,6 +42,7 @@
         "next": "16.4.6",
         "octokit": "^5.0.5",
         "openai": "^7.60.0",
+        "p-limit": "^7.3.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-markdown": "^10.1.0",

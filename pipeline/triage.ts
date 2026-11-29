@@ -1,4 +1,5 @@
 import { consola } from 'consola'
+import pLimit from 'p-limit'
 
 import type { RepoCommits } from '@/pipeline/github/commits'
 
@@ -14,16 +15,18 @@ import {
     triageUser,
 } from '@/pipeline/inference/prompts/triage.prompt'
 
+import { CONCURRENCY } from './concurrency'
 import { repoTriageSchema, type Triage } from './triage.schema'
 
 const EMPTY: Triage = { picks: [] }
 
 export async function triage(repos: RepoCommits[]): Promise<Triage> {
     let failures = 0
+    const limit = pLimit(CONCURRENCY)
 
     const results = await Promise.all(
         repos.map(repo =>
-            triageRepo(repo).catch((error: unknown) => {
+            limit(() => triageRepo(repo)).catch((error: unknown) => {
                 failures += 1
                 consola.warn(`triage failed for ${repo.label}, skipping`, error)
                 return EMPTY
