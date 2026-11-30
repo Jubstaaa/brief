@@ -154,14 +154,25 @@ the queued one, GitHub cancels it and the weekly run turns red although the site
 check the newest Deploy run before re-running. The build always happens on a runner, never on
 the box, which has under 300 MB of RAM to spare.
 
-The workflow has no `schedule` trigger. GitHub disables scheduled workflows after 60 days
-without a commit and this repository can go quiet for longer than that, so the timer lives
-on the server instead: a Cronicle event (`brief weekly`, Tuesdays 09:00 Europe/Istanbul,
-dashboard at cron.webgooh.tech) runs an inline shell step that hits the
-workflow-dispatch API. The fine-grained PAT lives encrypted in Cronicle's secret store
-(global scope, exposed to jobs as `BRIEF_GH_TOKEN`) and has `actions: write` on this
-repository only; the event retries twice and its run history shows the failure when the
-PAT eventually expires.
+The weekly run starts itself: `weekly.yml` has a `schedule` trigger with `0 6 * * 2`, Tuesdays
+06:00 UTC, which is 09:00 in Istanbul (Turkey stays on UTC+3 all year, so the cron needs no
+daylight-saving change). GitHub may start a scheduled run several minutes late; that is harmless
+because the window is computed from the Istanbul date, not from the start time. Runs of the
+same workflow queue behind each other (`concurrency: weekly`, nothing is cancelled), so a manual
+run never overlaps the scheduled one.
+
+GitHub disables scheduled workflows of a public repository after 60 days without repository
+activity. This repository does not need a keepalive: Renovate pull requests and the deploys they
+cause land on `main` far more often than that. If it ever goes quiet for two months, GitHub emails
+the owner and the schedule is switched back on under Actions > Weekly > Enable workflow.
+
+A failed run retries inside the generate step (two attempts, two minutes apart) and then opens
+or updates the "Weekly brief failed" issue, which notifies the owner. A whole-run retry is not
+possible from within the run, because a run can only be re-run once it has completed; use "Re-run
+failed jobs" as described above.
+
+To run it by hand, use Actions > Weekly > Run workflow, or `gh workflow run weekly.yml --ref main`
+(add `-f since=... -f until=...` for a backfill).
 
 Nothing is committed back to the repository.
 
