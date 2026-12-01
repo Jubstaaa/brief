@@ -154,17 +154,14 @@ the queued one, GitHub cancels it and the weekly run turns red although the site
 check the newest Deploy run before re-running. The build always happens on a runner, never on
 the box, which has under 300 MB of RAM to spare.
 
-The weekly run starts itself: `weekly.yml` has a `schedule` trigger with `0 6 * * 2`, Tuesdays
-06:00 UTC, which is 09:00 in Istanbul (Turkey stays on UTC+3 all year, so the cron needs no
-daylight-saving change). GitHub may start a scheduled run several minutes late; that is harmless
-because the window is computed from the Istanbul date, not from the start time. Runs of the
-same workflow queue behind each other (`concurrency: weekly`, nothing is cancelled), so a manual
-run never overlaps the scheduled one.
-
-GitHub disables scheduled workflows of a public repository after 60 days without repository
-activity. This repository does not need a keepalive: Renovate pull requests and the deploys they
-cause land on `main` far more often than that. If it ever goes quiet for two months, GitHub emails
-the owner and the schedule is switched back on under Actions > Weekly > Enable workflow.
+The weekly run is started by the `brief weekly` Cronicle job on the webgooh droplet, Tuesdays 09:00
+Istanbul time. It is defined in Jubstaaa/webgooh-stacks (`jobs/events/brief-weekly.json`) and
+calls this workflow's `workflow_dispatch` with a fine-grained token (`BRIEF_GH_TOKEN`, Actions
+read and write on this repository only). A GitHub `schedule` trigger is not used: GitHub starts
+scheduled runs late or drops them under load, and disables them in a public repository after 60
+days without activity. The window is computed from the Istanbul date, not from the start time,
+so a late start is harmless. Runs of the same workflow queue behind each other (`concurrency:
+weekly`, nothing is cancelled), so a manual run never overlaps the Cronicle one.
 
 A failed run retries inside the generate step (two attempts, two minutes apart) and then opens
 or updates the "Weekly brief failed" issue, which notifies the owner. A whole-run retry is not
