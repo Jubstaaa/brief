@@ -29,16 +29,15 @@ jobs:
                   bun-version-file: package.json
             - run: bun install --frozen-lockfile
             - run: bun run build
-            - uses: Jubstaaa/deploy-actions/ssh@859621ddce2e62e26ea282f0c8f0c680c37fe517 # v2.7.0
+            - uses: Jubstaaa/deploy-actions/ssh@7a524d64ab44cd587244138831bdbd190002fc85 # v3.0.0
               with:
                   host: ${{ secrets.DEPLOY_HOST }}
                   user: ${{ secrets.DEPLOY_USER }}
                   key: ${{ secrets.DEPLOY_SSH_KEY }}
                   known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/static@859621ddce2e62e26ea282f0c8f0c680c37fe517 # v2.7.0
+            - uses: Jubstaaa/deploy-actions/static@7a524d64ab44cd587244138831bdbd190002fc85 # v3.0.0
               with:
                   source-dir: out
-                  site: brief
                   release: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
                   health-url: https://brief.ilkerbalcilar.com/
 
