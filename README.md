@@ -22,6 +22,7 @@ bun run generate -- --since=2026-07-21T06:00:00Z --until=2026-07-28T06:00:00Z   
 
 bun run dev                      # preview the pages locally
 bun run build                    # static export → out/
+bun run lighthouse               # Lighthouse CI against out/ (after a build)
 
 bun test
 bun run lint
@@ -145,7 +146,7 @@ passed on a branch that was up to date with it. It runs on every push to `main`,
 change ships without regenerating a brief; on a manual dispatch, which redeploys `main` and
 nothing else; and from `weekly.yml` once it has published the week. The deploy job runs in the `production` environment, which only
 accepts `main`. A failed deploy on `main` opens (or comments on) a "Production deploy failed"
-issue. Pull requests get the checks and stop there. No container, no app server — just files.
+issue. Pull requests get the checks and stop there: the quality gate and Lighthouse CI, which audits the home page, a project page and one issue from `out/` (`lighthouserc.json`; fails below 0.9 for performance, 0.95 for accessibility and best practices, 1 for SEO) through the shared `lighthouse` workflow of deploy-actions, one parallel job per page. No container, no app server — just files.
 
 `weekly.yml` runs the same gate, publishes that week's JSON to Spaces and then dispatches
 `deploy.yml` (the deploy secrets live in the `production` environment, which a called workflow
