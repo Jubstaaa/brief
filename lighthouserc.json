@@ -1,0 +1,41 @@
+{
+    "ci": {
+        "assert": {
+            "assertions": {
+                "categories:accessibility": [
+                    "error",
+                    {
+                        "minScore": 0.95
+                    }
+                ],
+                "categories:best-practices": [
+                    "error",
+                    {
+                        "minScore": 0.95
+                    }
+                ],
+                "categories:performance": [
+                    "error",
+                    {
+                        "minScore": 0.9
+                    }
+                ],
+                "categories:seo": [
+                    "error",
+                    {
+                        "minScore": 1
+                    }
+                ]
+            }
+        },
+        "collect": {
+            "numberOfRuns": 3,
+            "staticDistDir": "out",
+            "url": [
+                "http://localhost/",
+                "http://localhost/expo/",
+                "http://localhost/expo/2026-08-04/"
+            ]
+        }
+    }
+}

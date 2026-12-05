@@ -13,6 +13,7 @@
     "packageManager": "bun@1.4.4",
     "devDependencies": {
         "@jubstaa/config": "^3.11.0",
+        "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.4",
         "@types/react": "^19.3.0",
@@ -65,7 +66,8 @@
         "knip": "knip",
         "jscpd": "jscpd",
         "depcruise": "depcruise --config .dependency-cruiser.ts app components lib pipeline scripts",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "lighthouse": "lhci autorun"
     },
     "overrides": {
         "postcss-selector-parser": "^7.1.6"
