@@ -92,8 +92,6 @@ To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then che
 
 A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run generate` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
 
-To roll back, revert the commit on `main` through a pull request. For a faster switch, the host keeps the last five releases: from a checkout of `Jubstaaa/deploy-actions`, run `ssh <droplet> 'bash -s -- rollback /opt/proxy/sites brief' < static/release.sh`, then revert the cause, because the next deploy replaces it.
-
 Secrets live in Infisical (project `brief-site`, `prod`), which syncs them to the repository's Actions secrets.
 
 ## Sponsorship
