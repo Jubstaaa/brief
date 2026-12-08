@@ -13,26 +13,44 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
         with:
             node-version-file: .node-version
 
     lighthouse:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
         with:
             node-version-file: .node-version
             output-path: out
 
     visual:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@2fca905e75219dcca6b3f8eeae616f6e0e3ecafc # v5.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
         with:
             node-version-file: .node-version
 
+    image:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+            - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+              with:
+                  context: .
+                  load: true
+                  tags: brief:candidate
+                  cache-from: type=gha
+            - uses: Jubstaaa/deploy-actions/image-scan@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+              with:
+                  image: brief:candidate
+
     check:
         if: always()
-        needs: [gate, lighthouse, visual]
+        needs: [gate, image, lighthouse, visual]
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
