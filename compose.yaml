@@ -2,6 +2,7 @@ services:
     dev:
         build:
             target: dev
+        command: bun run dev -H 0.0.0.0 -p 3000
         ports:
             - 127.0.0.1:3000:3000
         volumes:
