@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+.next
+out
+visual-snapshots
+.lighthouseci
+.env
+.env.local
+.DS_Store
