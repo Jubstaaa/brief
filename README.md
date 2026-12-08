@@ -15,7 +15,7 @@ English.
 
 ```mermaid
 flowchart LR
-    cron[Cronicle on the webgooh droplet] -->|workflow_dispatch| weekly[weekly.yml]
+    cron[GitHub Actions schedule] --> weekly[weekly.yml]
     weekly --> gh[GitHub API commits]
     gh --> filter[Noise filter]
     filter --> triage[Triage model]
@@ -33,7 +33,7 @@ The weekly run reads the last seven days of commits, keeps the notable changes w
 - Publishing needs write keys; the build reads public objects over HTTPS with no credentials.
 - Neither side trusts the bucket: `publish` and `next build` validate every week against `lib/domain/brief.ts`, and an invalid or missing week fails the build. A new bucket needs one `bun run generate` before the first deploy.
 - Every model call goes through the Vercel AI SDK with a zod schema and `json_object`, so one path serves every model, DigitalOcean routers included. A pinned model that answers 404 falls back once to `router:general`.
-- Cronicle starts the run instead of a GitHub `schedule`, which starts late, drops runs and turns itself off after 60 quiet days. The window comes from the Istanbul date, so a late start is harmless.
+- A GitHub `schedule` starts the run on Tuesdays at 06:17 UTC, 09:17 in Istanbul, which has no daylight saving time. The window ends at the latest Tuesday 09:00 Istanbul, so a late start is harmless; a run before 09:00 would publish the previous week again. GitHub turns the schedule off after 60 days without activity in a public repository; merged Renovate pull requests count as activity, and the Actions tab re-enables it.
 
 ## Getting started
 
