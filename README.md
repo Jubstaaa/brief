@@ -37,18 +37,26 @@ The weekly run reads the last seven days of commits, keeps the notable changes w
 
 ## Getting started
 
-```bash
-bun install
-bun run generate -- --dry-run    # fetch and filter only, no model calls
-bun run generate                 # full run for the current week, publishes to Spaces
-bun run dev                      # preview the pages locally
+Requires Docker only.
+
+```sh
+docker compose up --watch
+```
+
+This installs the dependencies inside the container and previews the pages on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`.
+
+Run the pipeline in the same container:
+
+```sh
+docker compose run --rm dev bun run generate -- --dry-run    # fetch and filter only, no model calls
+docker compose run --rm dev bun run generate                 # full run for the current week, publishes to Spaces
 ```
 
 A backfill passes both `--since` and `--until` as ISO date-times with an offset (`2026-07-21T06:00:00Z`). The window is at most 14 days and cannot end in the future; the week label is the Istanbul date it ends on.
 
 ### Environment
 
-Copy `.env.example` to `.env` and fill in the keys; Bun and Next.js load it automatically.
+Copy `.env.example` to `.env` and fill in the keys; Compose passes it to the container.
 
 | Variable                 | Needed for  | Notes                                                             |
 | ------------------------ | ----------- | ----------------------------------------------------------------- |
@@ -68,14 +76,13 @@ Copy `.env.example` to `.env` and fill in the keys; Bun and Next.js load it auto
 
 ## Development
 
-```bash
-bun test
-bun run lint
-bun run typecheck
-bun run build && bun run lighthouse
+```sh
+docker compose run --rm dev bun run verify
 ```
 
-To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then check `bun run generate -- --dry-run`: the noise filter in `pipeline/filter.ts` is tuned to each repository's commit conventions.
+`verify` runs format check, lint, typecheck, test, knip, jscpd, depcruise and build, in the order of the CI quality gate. Each step is also its own script, for example `docker compose run --rm dev bun test`. Lighthouse needs a browser and runs in CI on pull requests.
+
+To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then check `docker compose run --rm dev bun run generate -- --dry-run`: the noise filter in `pipeline/filter.ts` is tuned to each repository's commit conventions.
 
 ## Deployment
 
@@ -83,7 +90,7 @@ To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then che
 
 `weekly.yml` publishes the week, then dispatches `deploy.yml` and waits for it, because the deploy secrets live in the `production` environment that a called workflow does not receive. Run it by hand with `gh workflow run weekly.yml --ref main`, adding `-f since=... -f until=...` for a backfill. A failed generate step retries once, then opens or updates the "Weekly brief failed" issue; a failed deploy opens "Production deploy failed".
 
-A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `bun run generate` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
+A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run generate` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
 
 To roll back, revert the commit on `main` through a pull request. For a faster switch, the host keeps the last five releases: from a checkout of `Jubstaaa/deploy-actions`, run `ssh <droplet> 'bash -s -- rollback /opt/proxy/sites brief' < static/release.sh`, then revert the cause, because the next deploy replaces it.
 
