@@ -24,7 +24,7 @@ flowchart LR
     weekly -->|dispatch| deploy[deploy.yml]
     spaces -->|public HTTPS| build[next build static export]
     deploy --> build
-    build --> caddy[Caddy on the droplet]
+    build --> tunnel[Cloudflare Tunnel to the droplet]
 ```
 
 The weekly run reads the last seven days of commits, keeps the notable changes with two model calls and publishes them as JSON. The site is a static export built from that JSON, so a design change is a rebuild, not a new inference bill.
@@ -86,7 +86,7 @@ To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then che
 
 ## Deployment
 
-`deploy.yml` builds `main` against the published JSON into an image (`Dockerfile`: the static export in an unprivileged nginx, `nginx.conf` with hashed `/_next/static/` cached for a year, HTML revalidated, `/404.html` for missing pages, `/up` for health checks), scans, pushes and attests it under the release tag `<commit sha>-<run id>-<attempt>`, then deploys that verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). The image is built on every deploy, not once per pull request, because its pages come from the archive as well as the code. Kamal starts the new container next to the old one and moves kamal-proxy, behind the droplet's Caddy, once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `brief.ilkerbalcilar.com`. It runs on every push to `main`, on manual dispatch and after `weekly.yml` publishes a week. To roll back, run it with an earlier release tag from a deploy summary as `release`. Pull requests run the quality gate, an image build and scan, and Lighthouse CI.
+`deploy.yml` builds `main` against the published JSON into an image (`Dockerfile`: the static export in an unprivileged nginx, `nginx.conf` with hashed `/_next/static/` cached for a year, HTML revalidated, the security headers on every response, `/404.html` for missing pages, `/up` for health checks), scans, pushes and attests it under the release tag `<commit sha>-<run id>-<attempt>`, then deploys that verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). The image is built on every deploy, not once per pull request, because its pages come from the archive as well as the code. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `brief.ilkerbalcilar.com`. It runs on every push to `main`, on manual dispatch and after `weekly.yml` publishes a week. To roll back, run it with an earlier release tag from a deploy summary as `release`. Pull requests run the quality gate, an image build and scan, and Lighthouse CI.
 
 `weekly.yml` publishes the week, then dispatches `deploy.yml` and waits for it, because the deploy secrets live in the `production` environment that a called workflow does not receive. Run it by hand with `gh workflow run weekly.yml --ref main`, adding `-f since=... -f until=...` for a backfill. A failed generate step retries once, then opens or updates the "Weekly brief failed" issue; a failed deploy opens "Production deploy failed".
 
