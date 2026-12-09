@@ -92,7 +92,7 @@ To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then che
 
 A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run weekly` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
 
-Secrets live in Infisical (project `brief-site`, `prod`), which syncs them to the repository's Actions secrets.
+The deploy secrets are secrets of the `production` environment, under the names every droplet app uses: `DO_HOST`, `DO_KNOWN_HOSTS`, `KAMAL_SSH_KEY` and `CLOUDFLARE_PURGE_TOKEN`. The publishing secrets `DO_INFERENCE_API_KEY`, `SPACES_KEY` and `SPACES_SECRET` are secrets of the `weekly` environment.
 
 ## Sponsorship
 
