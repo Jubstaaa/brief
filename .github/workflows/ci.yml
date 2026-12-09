@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             node-version-file: .node-version
 
@@ -46,15 +46,23 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             node-version-file: .node-version
 
-    visual:
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-visual.yml@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+    smoke:
+        needs: pages-changed
+        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         with:
             node-version-file: .node-version
+            build-script: build
+            start-command: bunx serve@14 out -l 3000
+            base-urls: http://localhost:3000
+            paths: |
+                /
+                /expo/
+                /expo/2026-08-04/
 
     image:
         if: ${{ github.event_name == 'pull_request' }}
@@ -71,17 +79,17 @@ jobs:
                   load: true
                   tags: brief:candidate
                   cache-from: type=gha
-            - uses: Jubstaaa/deploy-actions/image-scan@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+            - uses: Jubstaaa/deploy-actions/image-scan@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   image: brief:candidate
 
     check:
         if: always()
-        needs: [gate, image, pages-changed, lighthouse, visual]
+        needs: [gate, image, pages-changed, lighthouse, smoke]
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: image, pages-changed, lighthouse, visual
+                  allowed-skips: image, pages-changed, lighthouse, smoke
                   jobs: ${{ toJSON(needs) }}
