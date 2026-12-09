@@ -26,6 +26,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         permissions:
             contents: read
+            pull-requests: read
         uses: ./.github/workflows/ci.yml
 
     generate:
@@ -74,32 +75,19 @@ jobs:
                   exit 1
 
     alert:
-        needs: generate
-        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        needs: [ci, generate]
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
             issues: write
         steps:
-            - name: Open or update the weekly-failure issue
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  GH_REPO: ${{ github.repository }}
-                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-                  TITLE: Weekly brief failed
-              run: |
-                  body="Run: $RUN_URL. No week was published; the run summary lists the last model errors. Re-run failed jobs once the cause is fixed."
-                  gh label create weekly-failure --force --color B60205 \
-                      --description 'Opened by the weekly workflow'
-                  existing=$(gh issue list --state open --author app/github-actions \
-                      --label weekly-failure --search "\"$TITLE\" in:title" \
-                      --json number,author \
-                      --jq '[.[] | select(.author.is_bot and .author.login == "app/github-actions")][0].number // empty')
-                  if [ -n "$existing" ]; then
-                      gh issue comment "$existing" --body "$body"
-                  else
-                      gh issue create --title "$TITLE" --body "$body" --label weekly-failure
-                  fi
+            - uses: Jubstaaa/deploy-actions/deploy-alert@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
+              with:
+                  result: ${{ contains(needs.*.result, 'failure') && 'failure' || needs.generate.result }}
+                  title: Weekly brief failed
+                  label: weekly-failure
+                  message: No week was published; the run summary lists the last model errors. Re-run failed jobs once the cause is fixed.
 
     publish:
         needs: generate

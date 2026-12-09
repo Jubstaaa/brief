@@ -31,7 +31,7 @@ The weekly run reads the last seven days of commits, keeps the notable changes w
 
 - Commits, not releases: React releases rarely, so a release-driven digest says nothing for weeks.
 - Publishing needs write keys; the build reads public objects over HTTPS with no credentials.
-- Neither side trusts the bucket: `publish` and `next build` validate every week against `lib/domain/brief.ts`, and an invalid or missing week fails the build. A new bucket needs one `bun run generate` before the first deploy.
+- Neither side trusts the bucket: `publish` and `next build` validate every week against `lib/domain/brief.ts`, and an invalid or missing week fails the build. A new bucket needs one `bun run weekly` before the first deploy.
 - Every model call goes through the Vercel AI SDK with a zod schema and `json_object`, so one path serves every model, DigitalOcean routers included. A pinned model that answers 404 falls back once to `router:general`.
 - A GitHub `schedule` starts the run on Tuesdays at 06:17 UTC, 09:17 in Istanbul, which has no daylight saving time. The window ends at the latest Tuesday 09:00 Istanbul, so a late start is harmless; a run before 09:00 would publish the previous week again. GitHub turns the schedule off after 60 days without activity in a public repository; merged Renovate pull requests count as activity, and the Actions tab re-enables it.
 
@@ -43,13 +43,13 @@ Requires Docker only.
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container and previews the pages on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`.
+This installs the dependencies inside the container and previews the pages on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`.
 
 Run the pipeline in the same container:
 
 ```sh
-docker compose run --rm dev bun run generate -- --dry-run    # fetch and filter only, no model calls
-docker compose run --rm dev bun run generate                 # full run for the current week, publishes to Spaces
+docker compose run --rm dev bun run weekly -- --dry-run    # fetch and filter only, no model calls
+docker compose run --rm dev bun run weekly                 # full run for the current week, publishes to Spaces
 ```
 
 A backfill passes both `--since` and `--until` as ISO date-times with an offset (`2026-07-21T06:00:00Z`). The window is at most 14 days and cannot end in the future; the week label is the Istanbul date it ends on.
@@ -80,17 +80,17 @@ Copy `.env.example` to `.env` and fill in the keys; Compose passes it to the con
 docker compose run --rm dev bun run verify
 ```
 
-`verify` runs format check, lint, typecheck, test, knip, jscpd, depcruise and build, in the order of the CI quality gate. Each step is also its own script, for example `docker compose run --rm dev bun test`. Lighthouse needs a browser and runs in CI on pull requests.
+`verify` runs format check, lint, typecheck, test, knip, jscpd, depcruise and build, in the order of the CI quality gate. Each step is also its own script, for example `docker compose run --rm dev bun test`. Lighthouse needs a browser and runs in CI on pull requests that change the site.
 
-To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then check `docker compose run --rm dev bun run generate -- --dry-run`: the noise filter in `pipeline/filter.ts` is tuned to each repository's commit conventions.
+To add a repository, add one entry to `REPOS` in `lib/domain/repos.ts`, then check `docker compose run --rm dev bun run weekly -- --dry-run`: the noise filter in `pipeline/filter.ts` is tuned to each repository's commit conventions.
 
 ## Deployment
 
-`deploy.yml` builds `main` against the published JSON into an image (`Dockerfile`: the static export in an unprivileged nginx, `nginx.conf` with hashed `/_next/static/` cached for a year, HTML revalidated, the security headers on every response, `/404.html` for missing pages, `/up` for health checks), scans, pushes and attests it under the release tag `<commit sha>-<run id>-<attempt>`, then deploys that verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). The image is built on every deploy, not once per pull request, because its pages come from the archive as well as the code. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `brief.ilkerbalcilar.com`. It runs on every push to `main`, on manual dispatch and after `weekly.yml` publishes a week. To roll back, run it with an earlier release tag from a deploy summary as `release`. Pull requests run the quality gate, an image build and scan, and Lighthouse CI.
+`deploy.yml` runs CI on the pushed commit, then builds `main` against the published JSON into an image (`Dockerfile`: the static export in an unprivileged nginx, `nginx.conf` with hashed `/_next/static/` cached for a year, HTML revalidated, the security headers on every response, `/404.html` for missing pages, `/up` for health checks), scans, pushes and attests it under the release tag `<commit sha>-<run id>-<attempt>`, then deploys that verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); the `kamal` action holds a host-wide lock, so it never deploys at the same moment as another app on the droplet. The image is built on every deploy, not once per pull request, because its pages come from the archive as well as the code. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `brief.ilkerbalcilar.com`. It runs on every push to `main`, on manual dispatch and after `weekly.yml` publishes a week. To roll back, run it with an earlier release tag from a deploy summary as `version`. Pull requests run the quality gate, an image build and scan, and Lighthouse CI.
 
-`weekly.yml` publishes the week, then dispatches `deploy.yml` and waits for it, because the deploy secrets live in the `production` environment that a called workflow does not receive. Run it by hand with `gh workflow run weekly.yml --ref main`, adding `-f since=... -f until=...` for a backfill. A failed generate step retries once, then opens or updates the "Weekly brief failed" issue; a failed deploy opens "Production deploy failed", and the next successful deploy closes it.
+`weekly.yml` publishes the week, then dispatches `deploy.yml` and waits for it, because the deploy secrets live in the `production` environment that a called workflow does not receive. Run it by hand with `gh workflow run weekly.yml --ref main`, adding `-f since=... -f until=...` for a backfill. A failed generate step retries once, then opens or updates the "Weekly brief failed" issue, which the next successful run closes; a failed deploy opens "Production deploy failed", and the next successful deploy closes it.
 
-A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run generate` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
+A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run weekly` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
 
 Secrets live in Infisical (project `brief-site`, `prod`), which syncs them to the repository's Actions secrets.
 
