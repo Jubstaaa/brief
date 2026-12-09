@@ -11,6 +11,7 @@ const PROSE_BASE = [
     'prose-code:before:content-none prose-code:after:content-none',
     'prose-pre:bg-panel prose-pre:border prose-pre:border-line',
     'prose-pre:text-ink',
+    '[&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0',
 ].join(' ')
 
 const PROSE_MUTED_CLASS = `${PROSE_BASE} prose-p:text-muted prose-p:text-sm`

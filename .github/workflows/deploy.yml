@@ -61,7 +61,7 @@ jobs:
                   tags: ${{ env.IMAGE }}:${{ steps.release.outputs.release }}
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
-            - uses: Jubstaaa/deploy-actions/image-scan@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+            - uses: Jubstaaa/deploy-actions/image-scan@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   image: ${{ env.IMAGE }}:${{ steps.release.outputs.release }}
             - id: push
@@ -111,7 +111,7 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: verified
-              uses: Jubstaaa/deploy-actions/image-tag@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+              uses: Jubstaaa/deploy-actions/image-tag@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.RELEASE }}
@@ -122,13 +122,13 @@ jobs:
               run: |
                   echo "::error::$IMAGE:$RELEASE has no provenance attestation from that commit's tree"
                   exit 1
-            - uses: Jubstaaa/deploy-actions/ssh@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+            - uses: Jubstaaa/deploy-actions/ssh@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
-                  host: ${{ secrets.DEPLOY_HOST }}
+                  host: ${{ secrets.DO_HOST }}
                   user: deploy
                   key: ${{ secrets.KAMAL_SSH_KEY }}
-                  known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/kamal@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+                  known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
+            - uses: Jubstaaa/deploy-actions/kamal@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   version: ${{ env.RELEASE }}
                   image: ${{ env.IMAGE }}
@@ -148,6 +148,6 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
+            - uses: Jubstaaa/deploy-actions/deploy-alert@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
               with:
                   result: ${{ contains(needs.*.result, 'failure') && 'failure' || needs.deploy.result }}
