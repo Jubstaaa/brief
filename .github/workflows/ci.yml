@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
         with:
             node-version-file: .node-version
 
@@ -46,14 +46,14 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
         with:
             node-version-file: .node-version
 
     smoke:
         needs: pages-changed
         if: ${{ needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
         with:
             node-version-file: .node-version
             build-script: build
@@ -80,7 +80,7 @@ jobs:
                   load: true
                   tags: brief:candidate
                   cache-from: type=gha
-            - uses: Jubstaaa/deploy-actions/image-scan@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+            - uses: Jubstaaa/deploy-actions/image-scan@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
               with:
                   image: brief:candidate
 

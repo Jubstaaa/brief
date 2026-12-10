@@ -82,7 +82,7 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+            - uses: Jubstaaa/deploy-actions/deploy-alert@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
               with:
                   result: ${{ contains(needs.*.result, 'failure') && 'failure' || needs.generate.result }}
                   title: Weekly brief failed
