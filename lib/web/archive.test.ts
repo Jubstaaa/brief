@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { readArchive, readBrief, readWeekParams } from './archive'
 
@@ -57,15 +57,13 @@ function respondWith(body: unknown, status = 200) {
 }
 
 function respondWithText(text: string, status = 200) {
-    const fake = async () => new Response(text, { status })
-
-    return spyOn(globalThis, 'fetch').mockImplementation(
-        Object.assign(fake, { preconnect: fetch.preconnect })
-    )
+    return vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(async () => new Response(text, { status }))
 }
 
 afterEach(() => {
-    mock.restore()
+    vi.restoreAllMocks()
 })
 
 describe('readArchive', () => {

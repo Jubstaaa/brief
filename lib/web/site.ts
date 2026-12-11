@@ -1,8 +1,7 @@
 import { REPOS } from '@/lib/domain/repos'
+import { env } from '@/lib/env'
 
-export const SITE_URL = (
-    process.env.BRIEF_SITE_URL ?? 'https://brief.ilkerbalcilar.com'
-).replace(/\/$/, '')
+export const SITE_URL = env.BRIEF_SITE_URL.replace(/\/$/, '')
 
 export function pageUrl(...segments: string[]): string {
     return new URL(

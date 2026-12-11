@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    type MockInstance,
+    test,
+    vi,
+} from 'vitest'
 import { z } from 'zod'
 
 import { complete } from './client'
@@ -41,7 +49,7 @@ function notFound(): Response {
 }
 
 function sentBodies(
-    fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
+    fetchSpy: MockInstance<typeof fetch>
 ): Record<string, unknown>[] {
     return fetchSpy.mock.calls.map(
         ([, init]) =>
@@ -49,11 +57,11 @@ function sentBodies(
     )
 }
 
-let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
+let fetchSpy: MockInstance<typeof fetch>
 
 beforeEach(() => {
     process.env.DO_INFERENCE_API_KEY = 'test-key'
-    fetchSpy = spyOn(globalThis, 'fetch')
+    fetchSpy = vi.spyOn(globalThis, 'fetch')
 })
 
 afterEach(() => {

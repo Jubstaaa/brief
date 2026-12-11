@@ -1,20 +1,47 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test, vi } from 'vitest'
 
 import { findRepo } from '@/lib/domain/repos'
 
-const paginate = mock()
+import { fetchReleases } from './releases'
 
-const client = await import('./client')
-await mock.module('./client', () => ({
-    ...client,
-    octokit: Object.assign(
-        Object.create(Object.getPrototypeOf(client.octokit) as object),
-        client.octokit,
-        { paginate }
-    ),
+const paginate = vi.hoisted(() => vi.fn())
+
+vi.mock('./client', () => ({
+    octokit: { paginate, rest: { repos: { listReleases: {} } } },
 }))
 
-const { fetchReleases } = await import('./releases')
+type Release = ReturnType<typeof release>
+
+// Plays the pages through the map function the way octokit.paginate does.
+function servePages(...pages: Release[][]) {
+    let served = 0
+    paginate.mockImplementation(
+        async (
+            _route: unknown,
+            _params: unknown,
+            map: (response: { data: Release[] }, done: () => void) => Release[]
+        ) => {
+            const items: Release[] = []
+            for (const page of pages) {
+                served += 1
+                const done = vi.fn()
+                items.push(...map({ data: page }, done))
+                if (done.mock.calls.length) break
+            }
+            return items
+        }
+    )
+    return () => served
+}
+
+const SINCE = '2026-11-10T06:00:00.000Z'
+const UNTIL = '2026-11-17T06:00:00.000Z'
+
+function react() {
+    const config = findRepo('react')
+    if (!config) throw new Error('react is not configured')
+    return config
+}
 
 function release(
     tag: string,
@@ -32,7 +59,7 @@ function release(
 
 describe('fetchReleases', () => {
     test('keeps stable releases published inside the window', async () => {
-        paginate.mockResolvedValue([
+        servePages([
             release('v19.2.10', '2026-11-10T06:00:00.000Z'),
             release('v19.3.0', '2026-11-12T18:00:00Z'),
             release('v19.3.1', '2026-11-17T06:00:00Z'),
@@ -43,16 +70,7 @@ describe('fetchReleases', () => {
             release('v19.6.0', null),
         ])
 
-        const config = findRepo('react')
-        if (!config) throw new Error('react is not configured')
-
-        expect(
-            await fetchReleases(
-                config,
-                '2026-11-10T06:00:00.000Z',
-                '2026-11-17T06:00:00.000Z'
-            )
-        ).toEqual([
+        expect(await fetchReleases(react(), SINCE, UNTIL)).toEqual([
             {
                 label: 'react',
                 publishedAt: '2026-11-10T06:00:00.000Z',
@@ -66,5 +84,19 @@ describe('fetchReleases', () => {
                 url: 'https://github.com/facebook/react/releases/tag/v19.3.0',
             },
         ])
+    })
+
+    test('stops paging after a page published entirely before the window', async () => {
+        const pagesServed = servePages(
+            [release('v19.3.0', '2026-11-12T18:00:00Z')],
+            [release('v19.5.0', null, { draft: true })],
+            [release('v19.2.0', '2026-11-01T18:00:00Z')],
+            [release('v19.1.0', '2026-10-01T18:00:00Z')]
+        )
+
+        const releases = await fetchReleases(react(), SINCE, UNTIL)
+
+        expect(releases.map(item => item.tag)).toEqual(['v19.3.0'])
+        expect(pagesServed()).toBe(3)
     })
 })

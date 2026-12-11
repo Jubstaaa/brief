@@ -1,16 +1,12 @@
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import type { RepoCommits } from '@/pipeline/github/commits'
 
-const fetchPullDetail = mock()
+import { enrich } from './enrich'
 
-const pulls = await import('@/pipeline/github/pulls')
-await mock.module('@/pipeline/github/pulls', () => ({
-    ...pulls,
-    fetchPullDetail,
-}))
+const fetchPullDetail = vi.hoisted(() => vi.fn())
 
-const { enrich } = await import('./enrich')
+vi.mock('@/pipeline/github/pulls', () => ({ fetchPullDetail }))
 
 const repos: RepoCommits[] = [
     {
