@@ -12,16 +12,20 @@ export async function fetchReleases(
     since: string,
     until: string
 ): Promise<Release[]> {
-    const items = await octokit.paginate(octokit.rest.repos.listReleases, {
-        owner: config.owner,
-        per_page: 50,
-        repo: config.repo,
-    })
-
     const interval = {
         end: new Date(new Date(until).getTime() - 1),
         start: new Date(since),
     }
+
+    // Releases come newest first, so stop paging once a whole page predates the window.
+    const items = await octokit.paginate(
+        octokit.rest.repos.listReleases,
+        { owner: config.owner, per_page: 50, repo: config.repo },
+        (response, done) => {
+            if (predates(response.data, interval.start)) done()
+            return response.data
+        }
+    )
 
     return items.flatMap(item => {
         const publishedAt = item.published_at
@@ -39,4 +43,15 @@ export async function fetchReleases(
             },
         ]
     })
+}
+
+function predates(
+    page: { published_at: null | string }[],
+    start: Date
+): boolean {
+    const published = page.flatMap(item =>
+        item.published_at ? [new Date(item.published_at)] : []
+    )
+
+    return published.length > 0 && published.every(date => date < start)
 }

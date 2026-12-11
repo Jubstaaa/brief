@@ -6,6 +6,7 @@ import type { RepoCommits } from '@/pipeline/github/commits'
 import { findRepo } from '@/lib/domain/repos'
 import { complete } from '@/pipeline/inference/client'
 import {
+    HIGHLIGHTS_PER_REPO,
     TRIAGE_MAX_TOKENS,
     TRIAGE_MODEL,
     TRIAGE_REASONING_EFFORT,
@@ -61,6 +62,8 @@ async function triageRepo(repo: RepoCommits): Promise<Triage> {
 
     return {
         failed: 0,
-        picks: result.picks.map(pick => ({ ...pick, repo: repo.label })),
+        picks: result.picks
+            .slice(0, HIGHLIGHTS_PER_REPO)
+            .map(pick => ({ ...pick, repo: repo.label })),
     }
 }

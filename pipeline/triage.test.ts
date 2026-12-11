@@ -1,30 +1,14 @@
-import {
-    afterAll,
-    beforeAll,
-    describe,
-    expect,
-    mock,
-    spyOn,
-    test,
-} from 'bun:test'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { describe, expect, test, vi } from 'vitest'
 
 import type { Commit, RepoCommits } from '@/pipeline/github/commits'
 
-import * as client from '@/pipeline/inference/client'
+import { CONCURRENCY } from './concurrency'
+import { triage } from './triage'
 
-const complete = mock()
-const spy = spyOn(client, 'complete')
+const complete = vi.hoisted(() => vi.fn())
 
-beforeAll(() => {
-    spy.mockImplementation(complete)
-})
-
-afterAll(() => {
-    spy.mockRestore()
-})
-
-const { triage } = await import('./triage')
-const { CONCURRENCY } = await import('./concurrency')
+vi.mock('@/pipeline/inference/client', () => ({ complete }))
 
 function repo(label: string, titles: string[]): RepoCommits {
     const kept: Commit[] = titles.map(title => ({
@@ -72,7 +56,7 @@ describe('triage', () => {
         complete.mockImplementation(async () => {
             running += 1
             peak = Math.max(peak, running)
-            await Bun.sleep(5)
+            await sleep(5)
             running -= 1
             return { picks: [] }
         })

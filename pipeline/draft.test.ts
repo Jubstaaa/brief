@@ -1,29 +1,22 @@
 import type { z } from 'zod'
 
-import {
-    afterEach,
-    beforeEach,
-    describe,
-    expect,
-    mock,
-    spyOn,
-    test,
-} from 'bun:test'
 import { consola } from 'consola'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import type { PullDetail } from '@/pipeline/github/pulls'
 
 import { briefSchema } from '@/lib/domain/brief'
-import * as client from '@/pipeline/inference/client'
 import { MAX_CODE_BLOCKS } from '@/pipeline/inference/config'
 
 import type { TriagePick } from './triage.schema'
 
 import { CONCURRENCY } from './concurrency'
+import { draft } from './draft'
 
-const complete = mock()
+const complete = vi.hoisted(() => vi.fn())
 
-const { draft } = await import('./draft')
+vi.mock('@/pipeline/inference/client', () => ({ complete }))
 
 function detail(pr: number, label = 'react'): PullDetail {
     return {
@@ -50,11 +43,10 @@ const written = {
 
 beforeEach(() => {
     complete.mockReset()
-    spyOn(client, 'complete').mockImplementation(complete)
 })
 
 afterEach(() => {
-    mock.restore()
+    vi.restoreAllMocks()
 })
 
 describe('draft', () => {
@@ -114,7 +106,7 @@ describe('draft', () => {
         )
 
         const silent = Object.assign(() => {}, { raw: () => {} })
-        const warn = spyOn(consola, 'warn').mockImplementation(silent)
+        const warn = vi.spyOn(consola, 'warn').mockImplementation(silent)
 
         const items = await draft({ failed: 0, picks: [pick(1)] }, [detail(1)])
 
@@ -144,7 +136,7 @@ describe('draft', () => {
         complete.mockImplementation(async () => {
             running += 1
             peak = Math.max(peak, running)
-            await Bun.sleep(5)
+            await sleep(5)
             running -= 1
             return written
         })

@@ -1,12 +1,4 @@
-import {
-    afterEach,
-    beforeEach,
-    describe,
-    expect,
-    mock,
-    spyOn,
-    test,
-} from 'bun:test'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { type Brief, briefSchema } from '@/lib/domain/brief'
 import { REPOS } from '@/lib/domain/repos'
@@ -19,6 +11,13 @@ import * as publish from './publish'
 import { run } from './run'
 import * as triage from './triage'
 
+vi.mock('@/pipeline/github/commits', { spy: true })
+vi.mock('@/pipeline/github/releases', { spy: true })
+vi.mock('./draft', { spy: true })
+vi.mock('./enrich', { spy: true })
+vi.mock('./publish', { spy: true })
+vi.mock('./triage', { spy: true })
+
 const briefWindow = {
     since: '2026-11-10T06:00:00.000Z',
     until: '2026-11-17T06:00:00.000Z',
@@ -28,8 +27,9 @@ const briefWindow = {
 let published: Brief[] = []
 
 beforeEach(() => {
+    vi.clearAllMocks()
     published = []
-    spyOn(commits, 'fetchCommits').mockImplementation(async config => ({
+    vi.mocked(commits.fetchCommits).mockImplementation(async config => ({
         dropped: 0,
         kept: [
             {
@@ -42,17 +42,13 @@ beforeEach(() => {
         label: config.label,
         total: 1,
     }))
-    spyOn(releases, 'fetchReleases').mockResolvedValue([])
-    spyOn(triage, 'triage').mockResolvedValue({ failed: 0, picks: [] })
-    spyOn(enrich, 'enrich').mockResolvedValue([])
-    spyOn(draft, 'draft').mockResolvedValue([])
-    spyOn(publish, 'publishBrief').mockImplementation(async brief => {
+    vi.mocked(releases.fetchReleases).mockResolvedValue([])
+    vi.mocked(triage.triage).mockResolvedValue({ failed: 0, picks: [] })
+    vi.mocked(enrich.enrich).mockResolvedValue([])
+    vi.mocked(draft.draft).mockResolvedValue([])
+    vi.mocked(publish.publishBrief).mockImplementation(async brief => {
         published.push(brief)
     })
-})
-
-afterEach(() => {
-    mock.restore()
 })
 
 describe('run', () => {
@@ -91,8 +87,8 @@ describe('run', () => {
 
     test('records skipped drafts in the brief when the loss is small', async () => {
         const picks = [1, 2, 3, 4].map(pickOf)
-        spyOn(triage, 'triage').mockResolvedValue({ failed: 0, picks })
-        spyOn(draft, 'draft').mockResolvedValue([1, 2, 3].map(itemOf))
+        vi.mocked(triage.triage).mockResolvedValue({ failed: 0, picks })
+        vi.mocked(draft.draft).mockResolvedValue([1, 2, 3].map(itemOf))
 
         await run(briefWindow, false)
 
@@ -101,15 +97,15 @@ describe('run', () => {
 
     test('refuses to publish when more than a third of the drafts failed', async () => {
         const picks = [1, 2, 3, 4].map(pickOf)
-        spyOn(triage, 'triage').mockResolvedValue({ failed: 0, picks })
-        spyOn(draft, 'draft').mockResolvedValue([itemOf(1)])
+        vi.mocked(triage.triage).mockResolvedValue({ failed: 0, picks })
+        vi.mocked(draft.draft).mockResolvedValue([itemOf(1)])
 
         await expect(run(briefWindow, false)).rejects.toThrow('incomplete week')
         expect(published).toHaveLength(0)
     })
 
     test('refuses to publish when too many repos failed triage', async () => {
-        spyOn(triage, 'triage').mockResolvedValue({
+        vi.mocked(triage.triage).mockResolvedValue({
             failed: 2,
             picks: [pickOf(1)],
         })
@@ -118,7 +114,7 @@ describe('run', () => {
     })
 
     test('lets a publish failure fail the run', async () => {
-        spyOn(publish, 'publishBrief').mockRejectedValue(new Error('denied'))
+        vi.mocked(publish.publishBrief).mockRejectedValue(new Error('denied'))
 
         await expect(run(briefWindow, false)).rejects.toThrow('denied')
     })

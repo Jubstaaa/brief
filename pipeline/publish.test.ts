@@ -1,13 +1,4 @@
-import {
-    afterEach,
-    beforeEach,
-    describe,
-    expect,
-    type Mock,
-    mock,
-    spyOn,
-    test,
-} from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import type { Brief } from '@/lib/domain/brief'
 
@@ -52,24 +43,30 @@ beforeEach(() => {
     process.env.SPACES_KEY = 'key'
     process.env.SPACES_SECRET = 'secret'
 
-    const S3Client = spyOn(Bun, 'S3Client') as unknown as Mock<() => unknown>
-    S3Client.mockImplementation(() => ({
-        file: (key: string) => ({
-            text: async () => bucket.get(key) ?? '',
-        }),
-        list: async ({ prefix }: { prefix: string }) => ({
-            contents: [...bucket.keys()]
-                .filter(key => key.startsWith(prefix))
-                .map(key => ({ key })),
-        }),
-        write: async (key: string, body: string) => {
-            bucket.set(key, body)
+    // The pipeline runs on Bun; vitest runs on Node, so the Bun S3 client is stood in for.
+    vi.stubGlobal('Bun', {
+        S3Client: class {
+            file(key: string) {
+                return { text: async () => bucket.get(key) ?? '' }
+            }
+
+            async list({ prefix }: { prefix: string }) {
+                return {
+                    contents: [...bucket.keys()]
+                        .filter(key => key.startsWith(prefix))
+                        .map(key => ({ key })),
+                }
+            }
+
+            async write(key: string, body: string) {
+                bucket.set(key, body)
+            }
         },
-    }))
+    })
 })
 
 afterEach(() => {
-    mock.restore()
+    vi.unstubAllGlobals()
     for (const [name, value] of Object.entries(savedEnv)) {
         if (value === undefined) Reflect.deleteProperty(process.env, name)
         else process.env[name] = value
