@@ -43,7 +43,6 @@ beforeEach(() => {
     process.env.SPACES_KEY = 'key'
     process.env.SPACES_SECRET = 'secret'
 
-    // The pipeline runs on Bun; vitest runs on Node, so the Bun S3 client is stood in for.
     vi.stubGlobal('Bun', {
         S3Client: class {
             file(key: string) {

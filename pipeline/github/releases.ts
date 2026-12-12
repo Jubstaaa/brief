@@ -17,7 +17,6 @@ export async function fetchReleases(
         start: new Date(since),
     }
 
-    // Releases come newest first, so stop paging once a whole page predates the window.
     const items = await octokit.paginate(
         octokit.rest.repos.listReleases,
         { owner: config.owner, per_page: 50, repo: config.repo },

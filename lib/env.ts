@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// An empty value, as `KEY=` in an env file leaves it, means "use the default".
 function emptyAsUnset<T extends z.ZodType>(schema: T) {
     return z.preprocess(value => (value === '' ? undefined : value), schema)
 }
@@ -27,5 +26,4 @@ const envSchema = z.object({
     SPACES_REGION: emptyAsUnset(z.string().default('fra1')),
 })
 
-/** The non-secret settings, validated once; secrets are read where they are used. */
 export const env = envSchema.parse(process.env)
