@@ -2,7 +2,7 @@ import { toMarkdown } from 'mdast-util-to-markdown'
 
 import type { BriefItem, BriefKind } from '@/lib/domain/brief'
 
-import Prose from './prose'
+import Prose, { InlineProse } from './prose'
 
 const KIND_LABELS: Record<BriefKind, string> = {
     breaking: 'Kırılma',
@@ -29,8 +29,8 @@ export default function WeekItem({ item, ordinal }: WeekItemProps) {
                 </span>
             </div>
 
-            <h2 className="mb-5 text-2xl leading-tight font-medium tracking-tight sm:text-3xl">
-                {item.headline}
+            <h2 className="[&_code]:bg-chip [&_code]:border-line mb-5 text-2xl leading-tight font-medium tracking-tight sm:text-3xl [&_code]:rounded [&_code]:border [&_code]:px-1.5 [&_code]:text-[0.85em]">
+                <InlineProse content={item.headline} />
             </h2>
 
             <Prose content={item.detail} />
