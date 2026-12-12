@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { SiGithub } from '@icons-pack/react-simple-icons'
 
+import { HOME_OG_IMAGE_PATH, OG_SIZE } from '@/lib/web/og'
 import {
     SITE_DESCRIPTION,
     SITE_LOCALE,
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     openGraph: {
         description: SITE_DESCRIPTION,
+        images: [{ ...OG_SIZE, url: HOME_OG_IMAGE_PATH }],
         locale: SITE_LOCALE,
         siteName: SITE_NAME,
         title: SITE_NAME,

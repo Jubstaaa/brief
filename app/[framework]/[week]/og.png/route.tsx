@@ -1,10 +1,7 @@
-import { ImageResponse } from 'next/og'
-
 import { findRepoBySlug } from '@/lib/domain/repos'
 import { formatRange } from '@/lib/domain/window'
 import { readBrief, readWeekParams } from '@/lib/web/archive'
-import { OG_SIZE } from '@/lib/web/og'
-import { SITE_NAME } from '@/lib/web/site'
+import { renderOgCard } from '@/lib/web/og'
 
 export const dynamic = 'force-static'
 
@@ -27,43 +24,9 @@ export async function GET(
 
     const count = brief.items.filter(item => item.repo === config.label).length
 
-    return new ImageResponse(
-        <div
-            style={{
-                background: '#131211',
-                color: '#eceae5',
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                justifyContent: 'space-between',
-                padding: '80px',
-                width: '100%',
-            }}>
-            <div style={{ color: '#9a948a', display: 'flex', fontSize: 34 }}>
-                {SITE_NAME}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div
-                    style={{
-                        display: 'flex',
-                        fontSize: 96,
-                        fontWeight: 600,
-                    }}>
-                    {config.title}
-                </div>
-                <div
-                    style={{
-                        color: '#9a948a',
-                        display: 'flex',
-                        fontSize: 44,
-                    }}>
-                    {formatRange(brief.since, brief.until)}
-                </div>
-            </div>
-            <div style={{ color: '#e08a5f', display: 'flex', fontSize: 38 }}>
-                {`${count} madde`}
-            </div>
-        </div>,
-        OG_SIZE
-    )
+    return renderOgCard({
+        footer: `${count} madde`,
+        subtitle: formatRange(brief.since, brief.until),
+        title: config.title,
+    })
 }
