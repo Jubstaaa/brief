@@ -3,6 +3,17 @@ name: Deploy
 on:
     push:
         branches: [main]
+        paths-ignore:
+            - '**.md'
+            - '**.test.ts'
+            - '**.test.tsx'
+            - .devcontainer/**
+            - .github/CODEOWNERS
+            - .github/workflows/standard.yml
+            - .github/workflows/weekly.yml
+            - LICENSE
+            - pipeline/**
+            - renovate.json
     workflow_dispatch:
         inputs:
             version:
