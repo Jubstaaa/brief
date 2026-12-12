@@ -1,4 +1,7 @@
-import Markdown, { defaultUrlTransform } from 'react-markdown'
+import Markdown, {
+    type AllowElement,
+    defaultUrlTransform,
+} from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 
@@ -14,6 +17,25 @@ const PROSE_BASE = [
     '[&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0',
 ].join(' ')
 
+const LINK_HOSTS = new Set(['github.com', 'npmjs.com', 'www.npmjs.com'])
+
+const PROSE_ELEMENTS = [
+    'a',
+    'br',
+    'code',
+    'del',
+    'em',
+    'li',
+    'ol',
+    'p',
+    'pre',
+    'span',
+    'strong',
+    'ul',
+]
+
+const INLINE_ELEMENTS = ['code', 'em', 'strong']
+
 const PROSE_MUTED_CLASS = `${PROSE_BASE} prose-p:text-muted prose-p:text-sm`
 
 export interface ProseProps {
@@ -21,21 +43,38 @@ export interface ProseProps {
     muted?: boolean
 }
 
+export function InlineProse({ content }: Pick<ProseProps, 'content'>) {
+    return (
+        <Markdown allowedElements={INLINE_ELEMENTS} unwrapDisallowed>
+            {content}
+        </Markdown>
+    )
+}
+
 export default function Prose({ content, muted = false }: ProseProps) {
     return (
         <div className={muted ? PROSE_MUTED_CLASS : PROSE_BASE}>
             <Markdown
+                allowElement={hasTarget}
+                allowedElements={PROSE_ELEMENTS}
                 rehypePlugins={[rehypeHighlight]}
                 remarkPlugins={[remarkGfm]}
-                urlTransform={httpsOnly}>
+                unwrapDisallowed
+                urlTransform={allowedLink}>
                 {content}
             </Markdown>
         </div>
     )
 }
 
-function httpsOnly(url: string): null | string {
+function allowedLink(url: string): null | string {
     const safe = defaultUrlTransform(url)
+    const parsed = URL.parse(safe)
 
-    return safe.startsWith('https://') ? safe : null
+    return parsed?.protocol === 'https:' && LINK_HOSTS.has(parsed.hostname)
+        ? safe
+        : null
 }
+
+const hasTarget: AllowElement = element =>
+    element.tagName !== 'a' || typeof element.properties.href === 'string'
