@@ -12,7 +12,6 @@ vi.mock('./client', () => ({
 
 type Release = ReturnType<typeof release>
 
-// Plays the pages through the map function the way octokit.paginate does.
 function servePages(...pages: Release[][]) {
     let served = 0
     paginate.mockImplementation(

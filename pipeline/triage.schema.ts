@@ -14,8 +14,6 @@ export const repoTriageSchema = z.object({
                 reason: z.string().min(1),
             })
         )
-        // A model that overshoots the limit in the prompt gets its extra picks cut, not
-        // a failed (and paid) call; only a runaway answer is rejected.
         .max(HIGHLIGHTS_PER_REPO * 2),
 })
 
