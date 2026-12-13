@@ -50,7 +50,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@jubstaa/config": "^5.0.0",
+        "@jubstaa/config": "^5.1.0",
         "@lhci/cli": "0.16.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.4",
