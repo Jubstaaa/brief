@@ -65,7 +65,9 @@ export function buildSiteFeed(entries: ArchiveEntry[]): string {
     for (const { entry, framework } of recent) {
         const config = findRepoBySlug(framework.slug)
 
-        if (!config) continue
+        if (!config) {
+            continue
+        }
 
         const url = pageUrl(config.slug, entry.week)
 

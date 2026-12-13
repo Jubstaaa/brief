@@ -27,10 +27,15 @@ export function filterCommits<T extends FilterableCommit>(
     const kept: T[] = []
 
     for (const commit of commits) {
-        if (isNoise(commit.title, extra)) continue
+        if (isNoise(commit.title, extra)) {
+            continue
+        }
 
         if (commit.prNumber !== null) {
-            if (seen.has(commit.prNumber)) continue
+            if (seen.has(commit.prNumber)) {
+                continue
+            }
+
             seen.add(commit.prNumber)
         }
 

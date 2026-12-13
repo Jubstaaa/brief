@@ -109,6 +109,7 @@ describe('readBrief', () => {
 
     test('reads a week stored before skipped counts existed', async () => {
         const { skipped: _skipped, ...legacy } = brief
+
         respondWith(legacy)
 
         expect((await readBrief('2026-11-17')).skipped).toEqual({

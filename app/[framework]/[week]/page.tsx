@@ -31,7 +31,9 @@ export async function generateMetadata({
 }: WeekPageProps): Promise<Metadata> {
     const loaded = await load(params)
 
-    if (!loaded) return {}
+    if (!loaded) {
+        return {}
+    }
 
     const { brief, config, items } = loaded
     const range = formatRange(brief.since, brief.until)
@@ -63,7 +65,9 @@ export function generateStaticParams() {
 export default async function WeekPage({ params }: WeekPageProps) {
     const loaded = await load(params)
 
-    if (!loaded) notFound()
+    if (!loaded) {
+        notFound()
+    }
 
     const { brief, config, items } = loaded
     const range = formatRange(brief.since, brief.until)
@@ -113,7 +117,7 @@ export default async function WeekPage({ params }: WeekPageProps) {
 
             <div className="mt-14">
                 {items.map((item, index) => (
-                    <WeekItem item={item} key={item.pr} ordinal={index + 1} />
+                    <WeekItem key={item.pr} item={item} ordinal={index + 1} />
                 ))}
             </div>
 
@@ -133,13 +137,17 @@ async function load(params: WeekPageProps['params']) {
     const { framework, week } = await params
     const config = findRepoBySlug(framework)
 
-    if (!config) return undefined
+    if (!config) {
+        return undefined
+    }
 
     const brief = await readBrief(week)
 
     const items = brief.items.filter(item => item.repo === config.label)
 
-    if (!items.length) return undefined
+    if (!items.length) {
+        return undefined
+    }
 
     return { brief, config, items }
 }

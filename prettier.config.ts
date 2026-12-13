@@ -1,5 +1,3 @@
-import base from '@jubstaa/config/prettier'
+import { tailwind } from '@jubstaa/config/prettier/tailwind'
 
-const config = { ...base, plugins: ['prettier-plugin-tailwindcss'] }
-
-export default config
+export default tailwind()

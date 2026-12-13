@@ -53,11 +53,13 @@ describe('triage', () => {
     test('never triages more than CONCURRENCY repos at once', async () => {
         let running = 0
         let peak = 0
+
         complete.mockImplementation(async () => {
             running += 1
             peak = Math.max(peak, running)
             await sleep(5)
             running -= 1
+
             return { picks: [] }
         })
         const repos = Array.from({ length: CONCURRENCY * 2 }, (_, i) =>

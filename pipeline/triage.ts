@@ -30,6 +30,7 @@ export async function triage(repos: RepoCommits[]): Promise<Triage> {
             limit(() => triageRepo(repo)).catch((error: unknown) => {
                 failures += 1
                 consola.warn(`triage failed for ${repo.label}, skipping`, error)
+
                 return EMPTY
             })
         )
@@ -47,7 +48,9 @@ export async function triage(repos: RepoCommits[]): Promise<Triage> {
 }
 
 async function triageRepo(repo: RepoCommits): Promise<Triage> {
-    if (!repo.kept.length) return EMPTY
+    if (!repo.kept.length) {
+        return EMPTY
+    }
 
     const framework = findRepo(repo.label)?.title ?? repo.label
 

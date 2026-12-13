@@ -79,7 +79,9 @@ export function windowFromOptions(
 ): BriefWindow {
     const parsed = windowOptionsSchema.safeParse(options)
 
-    if (!parsed.success) throw new Error(z.prettifyError(parsed.error))
+    if (!parsed.success) {
+        throw new Error(z.prettifyError(parsed.error))
+    }
 
     const resolved = resolveWindow(now)
     const since = parsed.data.since ?? resolved.since

@@ -22,6 +22,7 @@ const PR_SUFFIX = /\(#(\d+)\)\s*$/
 
 export function extractPrNumber(title: string): null | number {
     const match = PR_SUFFIX.exec(title)
+
     return match ? Number(match[1]) : null
 }
 

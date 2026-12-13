@@ -37,6 +37,7 @@ export async function run(window: BriefWindow, dryRun: boolean): Promise<void> {
 
     if (dryRun) {
         reportDryRun(repos)
+
         return
     }
 
@@ -48,6 +49,7 @@ export async function run(window: BriefWindow, dryRun: boolean): Promise<void> {
             )
         )
     ).flat()
+
     consola.info(`releases in window: ${releases.length || 'none'}`)
 
     const summary = await summarise(repos)
@@ -55,6 +57,7 @@ export async function run(window: BriefWindow, dryRun: boolean): Promise<void> {
 
     await publishBrief(brief)
     const { calls, costUsd, inputTokens, outputTokens } = brief.usage
+
     consola.info(
         `inference: ${calls} calls, ${inputTokens} in / ${outputTokens} out` +
             (costUsd === undefined ? '' : `, ~$${costUsd.toFixed(4)}`)
@@ -71,6 +74,7 @@ function assemble(
     summary: Summary
 ): Brief {
     const written = summary.items
+
     return {
         commits: repos.flatMap(repo =>
             repo.kept.map(commit => ({
@@ -118,6 +122,7 @@ async function collectCommits(window: BriefWindow): Promise<RepoCommits[]> {
 
     for (const config of REPOS) {
         const result = await fetchCommits(config, window.since, window.until)
+
         consola.info(
             `${result.label}: ${result.total} commits, ${result.kept.length} kept, ${result.dropped} dropped`
         )
@@ -146,22 +151,28 @@ const NOTHING: Summary = { items: [], skipped: { draft: 0, triage: 0 } }
 async function summarise(repos: RepoCommits[]): Promise<Summary> {
     const kept = repos.reduce((total, repo) => total + repo.kept.length, 0)
 
-    if (kept === 0) return NOTHING
+    if (kept === 0) {
+        return NOTHING
+    }
 
     consola.start('triaging')
     const triaged = await triage(repos)
+
     assertComplete('triage', triaged.failed, repos.length)
     consola.success(`picked ${triaged.picks.length} relevant changes`)
 
     consola.start('fetching pull request detail')
     const details = await enrich(triaged, repos)
+
     consola.success(`fetched ${details.length} pull requests`)
 
     consola.start('writing')
     const written = await draft(triaged, details)
+
     consola.success(`wrote ${written.length} items`)
 
     const skippedDrafts = triaged.picks.length - written.length
+
     assertComplete('drafting', skippedDrafts, triaged.picks.length)
 
     return {

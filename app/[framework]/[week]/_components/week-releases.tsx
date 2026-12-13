@@ -5,7 +5,9 @@ export interface WeekReleasesProps {
 }
 
 export default function WeekReleases({ releases }: WeekReleasesProps) {
-    if (!releases.length) return null
+    if (!releases.length) {
+        return null
+    }
 
     return (
         <>

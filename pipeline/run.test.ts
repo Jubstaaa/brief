@@ -66,6 +66,7 @@ describe('run', () => {
 
         expect(published).toHaveLength(1)
         const [brief] = published
+
         expect(brief?.quiet).toBe(true)
         expect(brief?.items).toEqual([])
         expect(briefSchema.safeParse(brief).success).toBe(true)
@@ -87,6 +88,7 @@ describe('run', () => {
 
     test('records skipped drafts in the brief when the loss is small', async () => {
         const picks = [1, 2, 3, 4].map(pickOf)
+
         vi.mocked(triage.triage).mockResolvedValue({ failed: 0, picks })
         vi.mocked(draft.draft).mockResolvedValue([1, 2, 3].map(itemOf))
 
@@ -97,6 +99,7 @@ describe('run', () => {
 
     test('refuses to publish when more than a third of the drafts failed', async () => {
         const picks = [1, 2, 3, 4].map(pickOf)
+
         vi.mocked(triage.triage).mockResolvedValue({ failed: 0, picks })
         vi.mocked(draft.draft).mockResolvedValue([itemOf(1)])
 

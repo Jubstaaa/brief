@@ -93,6 +93,7 @@ describe('draft', () => {
         ])
 
         const [{ user: prompt }] = complete.mock.calls[0] as [{ user: string }]
+
         expect(prompt).toContain('expo PR 7')
         expect(prompt).not.toContain('react PR 7')
     })
@@ -133,11 +134,13 @@ describe('draft', () => {
     test('never runs more than CONCURRENCY drafts at once and keeps pick order', async () => {
         let running = 0
         let peak = 0
+
         complete.mockImplementation(async () => {
             running += 1
             peak = Math.max(peak, running)
             await sleep(5)
             running -= 1
+
             return written
         })
         const prs = Array.from({ length: CONCURRENCY * 3 }, (_, i) => i + 1)

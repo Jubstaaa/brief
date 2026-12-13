@@ -47,11 +47,13 @@ async function fetchKnownPull(
 
     if (!config) {
         consola.warn(`unknown repo label "${ref.repo}", skipping`)
+
         return undefined
     }
 
     if (!known.has(refKey(ref))) {
         consola.warn(`${refKey(ref)} is not in this window, skipping`)
+
         return undefined
     }
 
@@ -59,6 +61,7 @@ async function fetchKnownPull(
         return await fetchPullDetail(config, ref.pr)
     } catch (error) {
         consola.warn(`${refKey(ref)} could not be fetched, skipping`, error)
+
         return undefined
     }
 }

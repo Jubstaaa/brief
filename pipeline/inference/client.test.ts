@@ -75,6 +75,7 @@ describe('complete', () => {
         await expect(complete(options)).resolves.toEqual({ title: 'hello' })
 
         const [body] = sentBodies(fetchSpy)
+
         expect(body?.model).toBe('kimi-k2.6')
         expect(body?.reasoning_effort).toBe('none')
     })
@@ -100,6 +101,7 @@ describe('complete', () => {
         await complete(options)
 
         const after = usageTotals()
+
         expect(after.calls).toBe(before.calls + 1)
         expect(after.inputTokens).toBe(before.inputTokens + 6)
         expect(after.outputTokens).toBe(before.outputTokens + 4)

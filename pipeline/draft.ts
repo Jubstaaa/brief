@@ -43,6 +43,7 @@ export async function draft(
                         consola.warn(
                             `${pick.repo}#${pick.pr} has no pull request detail, skipping`
                         )
+
                         return undefined
                     }
 
@@ -67,12 +68,17 @@ function capCodeBlocks(items: BriefItem[]): void {
     const used = new Map<string, number>()
 
     for (const item of items) {
-        if (!item.code) continue
+        if (!item.code) {
+            continue
+        }
 
         const count = (used.get(item.repo) ?? 0) + 1
+
         used.set(item.repo, count)
 
-        if (count > MAX_CODE_BLOCKS) item.code = null
+        if (count > MAX_CODE_BLOCKS) {
+            item.code = null
+        }
     }
 }
 
@@ -103,6 +109,7 @@ async function draftOne(
         }
     } catch (error) {
         consola.warn(`drafting ${pick.repo}#${pick.pr} failed, skipping`, error)
+
         return undefined
     }
 }
@@ -111,12 +118,15 @@ function renderableCode(
     pick: TriagePick,
     code: BriefItem['code'] | undefined
 ): BriefItem['code'] {
-    if (!code) return null
+    if (!code) {
+        return null
+    }
 
     if (!codeLangSchema.safeParse(code.lang).success) {
         consola.warn(
             `${pick.repo}#${pick.pr}: code language "${code.lang}" cannot be rendered, dropping the sample`
         )
+
         return null
     }
 

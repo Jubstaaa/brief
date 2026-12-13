@@ -21,7 +21,10 @@ export async function fetchReleases(
         octokit.rest.repos.listReleases,
         { owner: config.owner, per_page: 50, repo: config.repo },
         (response, done) => {
-            if (predates(response.data, interval.start)) done()
+            if (predates(response.data, interval.start)) {
+                done()
+            }
+
             return response.data
         }
     )
@@ -29,9 +32,17 @@ export async function fetchReleases(
     return items.flatMap(item => {
         const publishedAt = item.published_at
 
-        if (item.draft || item.prerelease || !publishedAt) return []
-        if (!STABLE_TAG.test(item.tag_name)) return []
-        if (!isWithinInterval(new Date(publishedAt), interval)) return []
+        if (item.draft || item.prerelease || !publishedAt) {
+            return []
+        }
+
+        if (!STABLE_TAG.test(item.tag_name)) {
+            return []
+        }
+
+        if (!isWithinInterval(new Date(publishedAt), interval)) {
+            return []
+        }
 
         return [
             {

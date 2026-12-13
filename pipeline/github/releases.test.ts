@@ -14,6 +14,7 @@ type Release = ReturnType<typeof release>
 
 function servePages(...pages: Release[][]) {
     let served = 0
+
     paginate.mockImplementation(
         async (
             _route: unknown,
@@ -21,15 +22,22 @@ function servePages(...pages: Release[][]) {
             map: (response: { data: Release[] }, done: () => void) => Release[]
         ) => {
             const items: Release[] = []
+
             for (const page of pages) {
                 served += 1
                 const done = vi.fn()
+
                 items.push(...map({ data: page }, done))
-                if (done.mock.calls.length) break
+
+                if (done.mock.calls.length) {
+                    break
+                }
             }
+
             return items
         }
     )
+
     return () => served
 }
 
@@ -38,7 +46,11 @@ const UNTIL = '2026-11-17T06:00:00.000Z'
 
 function react() {
     const config = findRepo('react')
-    if (!config) throw new Error('react is not configured')
+
+    if (!config) {
+        throw new Error('react is not configured')
+    }
+
     return config
 }
 
