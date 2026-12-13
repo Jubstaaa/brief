@@ -1,6 +1,7 @@
 {
     "ci": {
         "extends": "./node_modules/@jubstaa/config/lighthouse.json",
+        "assert": {},
         "collect": {
             "staticDistDir": "out",
             "url": [
