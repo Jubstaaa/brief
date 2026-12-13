@@ -22,15 +22,8 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    ci:
-        if: github.ref == 'refs/heads/main'
-        permissions:
-            contents: read
-            pull-requests: read
-        uses: ./.github/workflows/ci.yml
-
     generate:
-        needs: ci
+        if: github.ref == 'refs/heads/main'
         environment: weekly
         runs-on: ubuntu-latest
         timeout-minutes: 30
@@ -54,28 +47,16 @@ jobs:
                   SINCE: ${{ inputs.since }}
                   UNTIL: ${{ inputs.until }}
                   WEEK: ${{ inputs.week }}
+                  SENTRY_DSN: ${{ vars.SENTRY_DSN }}
               run: |
                   args=()
                   [ -n "$SINCE" ] && args+=("--since=$SINCE")
                   [ -n "$UNTIL" ] && args+=("--until=$UNTIL")
                   [ -n "$WEEK" ] && args+=("--week=$WEEK")
-                  set -o pipefail
-                  for attempt in 1 2; do
-                      if bun run scripts/generate.ts "${args[@]}" 2>&1 | tee generate.log; then
-                          exit 0
-                      fi
-                      echo "::warning title=Generate attempt $attempt failed::$(grep -E '\[error\]' generate.log | tail -1)"
-                      [ "$attempt" = 1 ] && sleep 120
-                  done
-                  {
-                      echo '### Weekly generate failed after two attempts'
-                      echo
-                      grep -E '\[(error|warn)\]' generate.log | tail -20 | sed 's/^/    /'
-                  } >> "$GITHUB_STEP_SUMMARY"
-                  exit 1
+                  bunx sentry monitor run brief-weekly --schedule '17 6 * * 2' --timezone UTC --check-in-margin 60 --max-runtime 30 -- bun run weekly "${args[@]}"
 
     alert:
-        needs: [ci, generate]
+        needs: generate
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
@@ -84,25 +65,19 @@ jobs:
         steps:
             - uses: Jubstaaa/deploy-actions/deploy-alert@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
               with:
-                  result: ${{ contains(needs.*.result, 'failure') && 'failure' || needs.generate.result }}
+                  result: ${{ needs.generate.result }}
                   title: Weekly brief failed
                   label: weekly-failure
-                  message: No week was published; the run summary lists the last model errors. Re-run failed jobs once the cause is fixed.
+                  message: No week was published; the generate log lists the model errors. Re-run failed jobs once the cause is fixed.
 
-    publish:
+    deploy:
         needs: generate
-        runs-on: ubuntu-latest
-        timeout-minutes: 40
         permissions:
-            actions: write
-        env:
-            GH_TOKEN: ${{ github.token }}
-            GH_REPO: ${{ github.repository }}
-        steps:
-            - name: Dispatch the deploy and wait for it
-              run: |
-                  url=$(gh workflow run deploy.yml --ref main)
-                  run_id=${url##*/}
-                  [[ "$run_id" =~ ^[0-9]+$ ]] || { echo "no run id in: $url" >&2; exit 1; }
-                  echo "Deploy run: $url"
-                  gh run watch "$run_id" --exit-status --interval 15
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+            issues: write
+        uses: ./.github/workflows/deploy.yml
+        with:
+            ci-result: ${{ needs.generate.result }}

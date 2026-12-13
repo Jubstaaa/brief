@@ -1,19 +1,21 @@
 name: Deploy
 
 on:
-    push:
-        branches: [main]
-        paths-ignore:
-            - '**.md'
-            - '**.test.ts'
-            - '**.test.tsx'
-            - .devcontainer/**
-            - .github/CODEOWNERS
-            - .github/workflows/standard.yml
-            - .github/workflows/weekly.yml
-            - LICENSE
-            - pipeline/**
-            - renovate.json
+    workflow_call:
+        inputs:
+            ci-result:
+                description: "Result of the caller's gate for this commit; nothing is built unless it is success."
+                type: string
+                required: true
+        secrets:
+            DO_HOST:
+                required: false
+            DO_KNOWN_HOSTS:
+                required: false
+            KAMAL_SSH_KEY:
+                required: false
+            CLOUDFLARE_PURGE_TOKEN:
+                required: false
     workflow_dispatch:
         inputs:
             version:
@@ -33,16 +35,8 @@ env:
     IMAGE: ghcr.io/jubstaaa/brief
 
 jobs:
-    ci:
-        if: ${{ github.ref == 'refs/heads/main' && !inputs.version }}
-        uses: ./.github/workflows/ci.yml
-        permissions:
-            contents: read
-            pull-requests: read
-
     image:
-        needs: ci
-        if: ${{ github.ref == 'refs/heads/main' && !inputs.version && needs.ci.result == 'success' }}
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.version && (inputs.ci-result || 'success') == 'success' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -167,7 +161,7 @@ jobs:
                 /expo/2026-08-04/
 
     alert:
-        needs: [ci, image, deploy]
+        needs: [image, deploy]
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
@@ -176,4 +170,4 @@ jobs:
         steps:
             - uses: Jubstaaa/deploy-actions/deploy-alert@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
               with:
-                  result: ${{ contains(needs.*.result, 'failure') && 'failure' || needs.deploy.result }}
+                  result: ${{ (inputs.ci-result == 'failure' || contains(needs.*.result, 'failure')) && 'failure' || needs.deploy.result }}

@@ -12,7 +12,7 @@ flowchart LR
     filter --> triage[Triage model]
     triage --> draft[Draft model]
     draft --> spaces[(DigitalOcean Spaces JSON)]
-    weekly -->|dispatch| deploy[deploy.yml]
+    weekly -->|calls| deploy[deploy.yml]
     spaces -->|public HTTPS| build[next build static export]
     deploy --> build
     build --> tunnel[Cloudflare Tunnel to the droplet]
@@ -28,7 +28,7 @@ Requires Docker only.
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container and previews the pages on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`.
+This installs the dependencies inside the container and previews the pages on http://localhost:3000 with hot reload; changing `package.json` or `bun.lock` restarts it. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `verify`, `audit` and alint before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`.
 
 Run the pipeline in the same container:
 
@@ -43,7 +43,7 @@ A backfill passes both `--since` and `--until` as ISO date-times with an offset 
 
 ### Environment
 
-Copy `.env.example` to `.env` and fill in the keys; Compose passes it to the container. `lib/env.ts` validates the non-secret settings once; an empty value means the default.
+Copy `.env.example` to `.env` and fill in the keys; Compose passes it to the container. `lib/env.ts` validates every setting once; an empty value means the default.
 
 | Variable                    | Needed for  | Notes                                                                                            |
 | --------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
@@ -65,11 +65,11 @@ Copy `.env.example` to `.env` and fill in the keys; Compose passes it to the con
 
 ## Deployment
 
-`deploy.yml` runs CI on the pushed commit, then builds `main` against the published JSON into an image (`Dockerfile`: the static export in an unprivileged nginx, `nginx.conf` with hashed `/_next/static/` cached for a year, HTML revalidated, the security headers on every response, `/404.html` for missing pages, `/up` for health checks), scans, pushes and attests it under the release tag `<commit sha>-<run id>-<attempt>`, then deploys that verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); the `kamal` action holds a host-wide lock, so it never deploys at the same moment as another app on the droplet. The image is built on every deploy, not once per pull request, because its pages come from the archive as well as the code. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `brief.ilkerbalcilar.com`. It runs on every push to `main`, on manual dispatch and after `weekly.yml` publishes a week. To roll back, run it with an earlier release tag from a deploy summary as `version`. Pull requests run the quality gate, an image build and scan, Lighthouse CI and a Playwright smoke test of the main pages in Chromium, Firefox and WebKit at desktop and mobile sizes; after a successful deploy the same smoke test runs against the live site.
+`deploy.yml` builds `main` against the published JSON into an image (`Dockerfile`: the static export in an unprivileged nginx, `nginx.conf` with hashed `/_next/static/` cached for a year, HTML revalidated, the security headers on every response, `/404.html` for missing pages, `/up` for health checks), scans, pushes and attests it under the release tag `<commit sha>-<run id>-<attempt>`, then deploys that verified image with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); the `kamal` action holds a host-wide lock, so it never deploys at the same moment as another app on the droplet. The image is built on every deploy, not once per pull request, because its pages come from the archive as well as the code. Kamal starts the new container next to the old one and moves kamal-proxy, which the Cloudflare Tunnel reaches, once `/up` answers. Cloudflare caches the HTML at the edge until the next release: after a healthy deploy the `kamal` action purges `brief.ilkerbalcilar.com`. It runs as the `deploy` job of `ci.yml` after `check` on a push to `main` that changes the site (not workflows, Markdown, tests, the pipeline or the dev environment), as a job of `weekly.yml` after a week is published, and on manual dispatch. To roll back, run it with an earlier release tag from a deploy summary as `version`. Pull requests run the quality gate, an image build and scan, Lighthouse CI and a Playwright smoke test of the main pages in Chromium, Firefox and WebKit at desktop and mobile sizes; after a successful deploy the same smoke test runs against the live site.
 
 A GitHub `schedule` starts `weekly.yml` on Tuesdays at 06:17 UTC (09:17 in Istanbul). The window ends at the latest Tuesday 09:00 Istanbul, so a late start is harmless. GitHub turns the schedule off after 60 days without activity in a public repository; the Actions tab re-enables it. A new bucket needs one `bun run weekly` before the first deploy, because the build fails without a published week.
 
-`weekly.yml` publishes the week, then dispatches `deploy.yml` and waits for it, because the deploy secrets live in the `production` environment that a called workflow does not receive. Run it by hand with `gh workflow run weekly.yml --ref main`, adding `-f since=... -f until=...` for a backfill. A failed generate step retries once, then opens or updates the "Weekly brief failed" issue, which the next successful run closes; a failed deploy opens "Production deploy failed", and the next successful deploy closes it.
+`weekly.yml` publishes the week, then calls `deploy.yml` as a job; its deploy job runs in the `production` environment, so it reads that environment's secrets itself. A Sentry cron monitor (`brief-weekly`, project `brief`) gets a check-in from every generate run through `sentry monitor run` and alerts when a Tuesday run is missed or fails; it reads the DSN from the repository variable `SENTRY_DSN`. Run it by hand with `gh workflow run weekly.yml --ref main`, adding `-f since=... -f until=...` for a backfill. A failed generate step (the AI SDK already retries each model call) opens or updates the "Weekly brief failed" issue, which the next successful run closes; a failed deploy opens "Production deploy failed", and the next successful deploy closes it.
 
 A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run weekly` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
 
