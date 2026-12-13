@@ -1,6 +1,8 @@
 import { Octokit } from 'octokit'
 
+import { env } from '@/lib/env'
+
 export const octokit = new Octokit({
-    auth: process.env.GITHUB_TOKEN,
+    auth: env.GITHUB_TOKEN,
     userAgent: 'brief',
 })

@@ -60,7 +60,6 @@ function sentBodies(
 let fetchSpy: MockInstance<typeof fetch>
 
 beforeEach(() => {
-    process.env.DO_INFERENCE_API_KEY = 'test-key'
     fetchSpy = vi.spyOn(globalThis, 'fetch')
 })
 

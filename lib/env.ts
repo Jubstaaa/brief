@@ -17,10 +17,14 @@ const envSchema = z.object({
         z.url().default('https://brief.ilkerbalcilar.com')
     ),
     BRIEF_TRIAGE_MODEL: emptyAsUnset(z.string().default('router:general')),
+    DO_INFERENCE_API_KEY: emptyAsUnset(z.string().optional()),
     DO_INFERENCE_BASE_URL: emptyAsUnset(
         z.url().default('https://inference.do-ai.run/v1')
     ),
+    GITHUB_TOKEN: emptyAsUnset(z.string().optional()),
     SPACES_BUCKET: emptyAsUnset(z.string().default('brief-weekly')),
+    SPACES_KEY: emptyAsUnset(z.string().optional()),
+    SPACES_SECRET: emptyAsUnset(z.string().optional()),
     SPACES_ENDPOINT: emptyAsUnset(z.url().optional()),
     SPACES_PUBLIC_BASE_URL: emptyAsUnset(z.url().optional()),
     SPACES_REGION: emptyAsUnset(z.string().default('fra1')),

@@ -33,15 +33,9 @@ function week(label: string): Brief {
 }
 
 const bucket = new Map<string, string>()
-const savedEnv = {
-    SPACES_KEY: process.env.SPACES_KEY,
-    SPACES_SECRET: process.env.SPACES_SECRET,
-}
 
 beforeEach(() => {
     bucket.clear()
-    process.env.SPACES_KEY = 'key'
-    process.env.SPACES_SECRET = 'secret'
 
     vi.stubGlobal('Bun', {
         S3Client: class {
@@ -66,14 +60,6 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.unstubAllGlobals()
-
-    for (const [name, value] of Object.entries(savedEnv)) {
-        if (value === undefined) {
-            Reflect.deleteProperty(process.env, name)
-        } else {
-            process.env[name] = value
-        }
-    }
 })
 
 describe('publishBrief', () => {
