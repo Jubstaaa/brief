@@ -52,6 +52,7 @@
     "devDependencies": {
         "@jubstaa/config": "^5.2.0",
         "@lhci/cli": "0.16.1",
+        "@sentry/cli": "^4.6.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/bun": "^1.4.4",
         "@types/react": "^19.3.0",

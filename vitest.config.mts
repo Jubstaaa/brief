@@ -8,6 +8,11 @@ export default defineConfig({
         },
     },
     test: {
+        env: {
+            DO_INFERENCE_API_KEY: 'test-key',
+            SPACES_KEY: 'key',
+            SPACES_SECRET: 'secret',
+        },
         environment: 'node',
         include: ['{app,components,lib,pipeline}/**/*.test.{ts,tsx}'],
     },

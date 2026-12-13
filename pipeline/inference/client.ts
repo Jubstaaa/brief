@@ -11,6 +11,8 @@ import {
 } from 'ai'
 import { consola } from 'consola'
 
+import { env } from '@/lib/env'
+
 import {
     FALLBACK_MODEL,
     INFERENCE_BASE_URL,
@@ -88,7 +90,7 @@ function languageModel(id: string): LanguageModel {
 
 function provider(): Provider {
     if (!cached) {
-        const apiKey = process.env.DO_INFERENCE_API_KEY
+        const apiKey = env.DO_INFERENCE_API_KEY
 
         if (!apiKey) {
             throw new Error('DO_INFERENCE_API_KEY is not set')

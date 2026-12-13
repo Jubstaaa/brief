@@ -15,13 +15,13 @@ import {
     SPACES_REGION,
     WEEK_KEY_PREFIX,
 } from '@/lib/domain/spaces'
+import { env } from '@/lib/env'
 
 import { CONCURRENCY } from './concurrency'
 import { toEntry } from './entry'
 
 function client(): Bun.S3Client {
-    const accessKeyId = process.env.SPACES_KEY
-    const secretAccessKey = process.env.SPACES_SECRET
+    const { SPACES_KEY: accessKeyId, SPACES_SECRET: secretAccessKey } = env
 
     if (!accessKeyId || !secretAccessKey) {
         throw new Error('SPACES_KEY and SPACES_SECRET must be set to publish')

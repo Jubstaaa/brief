@@ -2,13 +2,14 @@ name: CI
 
 on:
     pull_request:
-    workflow_call:
+    push:
+        branches: [main]
 
 permissions:
     contents: read
 
 concurrency:
-    group: ci-${{ github.ref }}-${{ github.workflow }}
+    group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -19,15 +20,41 @@ jobs:
             hadolint-preset: http
 
     pages-changed:
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         runs-on: ubuntu-latest
         timeout-minutes: 2
         permissions:
+            contents: read
             pull-requests: read
         outputs:
             pages: ${{ steps.filter.outputs.pages }}
+            deploy: ${{ steps.deploy.outputs.site }}
         steps:
+            - if: github.event_name == 'push'
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - id: deploy
+              if: github.event_name == 'push'
+              uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+              with:
+                  predicate-quantifier: every
+                  filters: |
+                      site:
+                        - '**'
+                        - '!.github/**'
+                        - '!**/*.md'
+                        - '!**/*.test.ts'
+                        - '!**/*.test.tsx'
+                        - '!.devcontainer/**'
+                        - '!compose.yaml'
+                        - '!lefthook.yml'
+                        - '!renovate.json'
+                        - '!LICENSE'
+                        - '!pipeline/**'
+                        - '!scripts/**'
             - id: filter
+              if: github.event_name == 'pull_request'
               uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
               with:
                   filters: |
@@ -46,14 +73,14 @@ jobs:
 
     lighthouse:
         needs: pages-changed
-        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        if: ${{ github.event_name == 'pull_request' && needs.pages-changed.outputs.pages == 'true' }}
         uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             node-version-file: .node-version
 
     smoke:
         needs: pages-changed
-        if: ${{ needs.pages-changed.outputs.pages == 'true' }}
+        if: ${{ github.event_name == 'pull_request' && needs.pages-changed.outputs.pages == 'true' }}
         uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             node-version-file: .node-version
@@ -84,3 +111,16 @@ jobs:
               with:
                   allowed-skips: image, pages-changed, lighthouse, smoke
                   jobs: ${{ toJSON(needs) }}
+
+    deploy:
+        needs: [check, pages-changed]
+        if: ${{ !cancelled() && github.event_name == 'push' && needs.pages-changed.outputs.deploy == 'true' }}
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+            issues: write
+        uses: ./.github/workflows/deploy.yml
+        with:
+            ci-result: ${{ needs.check.result }}
