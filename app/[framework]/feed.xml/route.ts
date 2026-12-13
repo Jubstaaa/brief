@@ -17,7 +17,9 @@ export async function GET(
     const { framework } = await params
     const config = findRepoBySlug(framework)
 
-    if (!config) return new Response('Not found', { status: 404 })
+    if (!config) {
+        return new Response('Not found', { status: 404 })
+    }
 
     const entries = (await readArchive()).filter(entry =>
         entry.frameworks.some(item => item.slug === config.slug)

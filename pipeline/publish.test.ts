@@ -66,9 +66,13 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.unstubAllGlobals()
+
     for (const [name, value] of Object.entries(savedEnv)) {
-        if (value === undefined) Reflect.deleteProperty(process.env, name)
-        else process.env[name] = value
+        if (value === undefined) {
+            Reflect.deleteProperty(process.env, name)
+        } else {
+            process.env[name] = value
+        }
     }
 })
 
@@ -81,6 +85,7 @@ describe('publishBrief', () => {
         const index = JSON.parse(bucket.get('index.json') ?? '[]') as {
             week: string
         }[]
+
         expect(index.map(entry => entry.week)).toEqual([
             '2026-11-17',
             '2026-11-10',
@@ -102,6 +107,7 @@ describe('publishBrief', () => {
         const index = JSON.parse(bucket.get('index.json') ?? '[]') as {
             week: string
         }[]
+
         expect(index.map(entry => entry.week)).toEqual([
             '2026-11-17',
             '2026-11-10',
@@ -118,6 +124,7 @@ describe('publishBrief', () => {
         const index = JSON.parse(bucket.get('index.json') ?? '[]') as {
             week: string
         }[]
+
         expect(index.map(entry => entry.week)).toEqual([
             '2026-11-17',
             '2026-11-10',
@@ -142,11 +149,13 @@ describe('publishBrief', () => {
         bucket.set('weeks/2026-11-10.json', JSON.stringify(week('2026-11-10')))
 
         const again = { ...week('2026-11-17'), model: 'second run' }
+
         await publishBrief(again)
 
         const index = JSON.parse(bucket.get('index.json') ?? '[]') as {
             week: string
         }[]
+
         expect(index.map(entry => entry.week)).toEqual([
             '2026-11-17',
             '2026-11-10',
@@ -159,8 +168,10 @@ describe('publishBrief', () => {
 
     test('refuses to publish a brief the site would reject', async () => {
         const stored = JSON.stringify(week('2026-11-10'))
+
         bucket.set('weeks/2026-11-10.json', stored)
         const brief = week('2026-11-17')
+
         brief.releases = [
             {
                 label: 'react',

@@ -19,7 +19,9 @@ export default async function FrameworkPage({ params }: FrameworkPageProps) {
     const { framework } = await params
     const config = findRepoBySlug(framework)
 
-    if (!config) notFound()
+    if (!config) {
+        notFound()
+    }
 
     const entries = (await readArchive()).filter(entry =>
         entry.frameworks.some(item => item.slug === config.slug)
@@ -56,8 +58,8 @@ export default async function FrameworkPage({ params }: FrameworkPageProps) {
                     <ul className="m-0 list-none p-0">
                         {entries.map(entry => (
                             <li
-                                className="border-line border-b"
-                                key={entry.week}>
+                                key={entry.week}
+                                className="border-line border-b">
                                 <Link
                                     className="text-ink hover:text-accent flex flex-col items-baseline gap-1 px-0.5 py-4 no-underline sm:flex-row sm:justify-between sm:gap-4"
                                     href={`/${config.slug}/${entry.week}`}>
@@ -90,7 +92,9 @@ export async function generateMetadata({
     const { framework } = await params
     const config = findRepoBySlug(framework)
 
-    if (!config) return {}
+    if (!config) {
+        return {}
+    }
 
     return {
         alternates: {

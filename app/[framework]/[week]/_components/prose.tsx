@@ -55,8 +55,8 @@ export default function Prose({ content, muted = false }: ProseProps) {
     return (
         <div className={muted ? PROSE_MUTED_CLASS : PROSE_BASE}>
             <Markdown
-                allowElement={hasTarget}
                 allowedElements={PROSE_ELEMENTS}
+                allowElement={hasTarget}
                 rehypePlugins={[rehypeHighlight]}
                 remarkPlugins={[remarkGfm]}
                 unwrapDisallowed

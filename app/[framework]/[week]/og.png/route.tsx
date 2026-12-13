@@ -18,7 +18,9 @@ export async function GET(
     const { framework, week } = await params
     const config = findRepoBySlug(framework)
 
-    if (!config) return new Response('Not found', { status: 404 })
+    if (!config) {
+        return new Response('Not found', { status: 404 })
+    }
 
     const brief = await readBrief(week)
 
