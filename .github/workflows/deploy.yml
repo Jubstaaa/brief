@@ -66,7 +66,7 @@ jobs:
                   tags: ${{ env.IMAGE }}:${{ steps.release.outputs.release }}
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
-            - uses: Jubstaaa/deploy-actions/image-scan@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/image-scan@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
               with:
                   image: ${{ env.IMAGE }}:${{ steps.release.outputs.release }}
             - id: push
@@ -116,7 +116,7 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: verified
-              uses: Jubstaaa/deploy-actions/image-tag@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+              uses: Jubstaaa/deploy-actions/image-tag@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
               with:
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.RELEASE }}
@@ -127,13 +127,13 @@ jobs:
               run: |
                   echo "::error::$IMAGE:$RELEASE has no provenance attestation from that commit's tree"
                   exit 1
-            - uses: Jubstaaa/deploy-actions/ssh@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/ssh@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: deploy
                   key: ${{ secrets.KAMAL_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/kamal@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/kamal@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
               with:
                   version: ${{ env.RELEASE }}
                   image: ${{ env.IMAGE }}
@@ -151,7 +151,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
         with:
             base-urls: https://brief.ilkerbalcilar.com
             wait-for-url: 60
@@ -168,6 +168,6 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/deploy-alert@a45ec983421971cba000a62cf962ff59fa11caf2 # v8.6.1
               with:
                   result: ${{ (inputs.ci-result == 'failure' || contains(needs.*.result, 'failure')) && 'failure' || needs.deploy.result }}
