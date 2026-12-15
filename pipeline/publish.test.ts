@@ -40,7 +40,10 @@ beforeEach(() => {
     vi.stubGlobal('Bun', {
         S3Client: class {
             file(key: string) {
-                return { text: async () => bucket.get(key) ?? '' }
+                return {
+                    exists: async () => bucket.has(key),
+                    text: async () => bucket.get(key) ?? '',
+                }
             }
 
             async list({ prefix }: { prefix: string }) {
@@ -150,6 +153,45 @@ describe('publishBrief', () => {
             (JSON.parse(bucket.get('weeks/2026-11-17.json') ?? '{}') as Brief)
                 .model
         ).toBe('second run')
+    })
+
+    test.each([
+        { draft: 0, triage: 1 },
+        { draft: 3, triage: 0 },
+    ])(
+        'refuses to replace a week with one that skipped more: %o',
+        async skipped => {
+            const stored = JSON.stringify({
+                ...week('2026-11-17'),
+                skipped: { draft: 2, triage: 0 },
+            })
+
+            bucket.set('weeks/2026-11-17.json', stored)
+
+            await expect(
+                publishBrief({ ...week('2026-11-17'), skipped })
+            ).rejects.toThrow('refusing to replace it')
+            expect([...bucket.entries()]).toEqual([
+                ['weeks/2026-11-17.json', stored],
+            ])
+        }
+    )
+
+    test('replaces an incomplete week with a complete one', async () => {
+        bucket.set(
+            'weeks/2026-11-17.json',
+            JSON.stringify({
+                ...week('2026-11-17'),
+                skipped: { draft: 3, triage: 1 },
+            })
+        )
+
+        await publishBrief(week('2026-11-17'))
+
+        expect(
+            (JSON.parse(bucket.get('weeks/2026-11-17.json') ?? '{}') as Brief)
+                .skipped
+        ).toEqual({ draft: 0, triage: 0 })
     })
 
     test('refuses to publish a brief the site would reject', async () => {

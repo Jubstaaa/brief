@@ -24,6 +24,8 @@ export const HIGHLIGHTS_PER_REPO = 6
 
 export const MAX_RETRIES = 3
 
+export const MAX_REGENERATIONS = 2
+
 export const REQUEST_TIMEOUT_MS = 600_000
 
 export const MAX_CODE_BLOCKS = 3

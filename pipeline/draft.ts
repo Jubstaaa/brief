@@ -94,6 +94,7 @@ async function draftOne(
             model: DRAFT_MODEL,
             reasoningEffort: DRAFT_REASONING_EFFORT,
             schema: draftItemSchema,
+            structuredOutputs: false,
             system: DRAFT_SYSTEM,
             user: draftUser(pick, detail, framework),
         })

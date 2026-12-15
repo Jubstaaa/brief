@@ -5,7 +5,7 @@ function emptyAsUnset<T extends z.ZodType>(schema: T) {
 }
 
 const envSchema = z.object({
-    BRIEF_DRAFT_MODEL: emptyAsUnset(z.string().default('router:writing')),
+    BRIEF_DRAFT_MODEL: emptyAsUnset(z.string().default('kimi-k2.6')),
     BRIEF_INPUT_USD_PER_MTOK: emptyAsUnset(
         z.coerce.number().nonnegative().optional()
     ),
@@ -16,7 +16,7 @@ const envSchema = z.object({
     BRIEF_SITE_URL: emptyAsUnset(
         z.url().default('https://brief.ilkerbalcilar.com')
     ),
-    BRIEF_TRIAGE_MODEL: emptyAsUnset(z.string().default('router:general')),
+    BRIEF_TRIAGE_MODEL: emptyAsUnset(z.string().default('glm-5.3-flash')),
     DO_INFERENCE_API_KEY: emptyAsUnset(z.string().optional()),
     DO_INFERENCE_BASE_URL: emptyAsUnset(
         z.url().default('https://inference.do-ai.run/v1')
