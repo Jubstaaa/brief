@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
         with:
             node-version-file: .node-version
             hadolint-preset: http
@@ -74,14 +74,14 @@ jobs:
     lighthouse:
         needs: pages-changed
         if: ${{ github.event_name == 'pull_request' && needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
         with:
             node-version-file: .node-version
 
     smoke:
         needs: pages-changed
         if: ${{ github.event_name == 'pull_request' && needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
         with:
             node-version-file: .node-version
             build-script: build
@@ -97,7 +97,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
         with:
             image: brief
 
