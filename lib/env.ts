@@ -5,7 +5,7 @@ function emptyAsUnset<T extends z.ZodType>(schema: T) {
 }
 
 const envSchema = z.object({
-    BRIEF_DRAFT_MODEL: emptyAsUnset(z.string().default('kimi-k2.6')),
+    BRIEF_DRAFT_MODEL: emptyAsUnset(z.string().default('glm-5.3-flash')),
     BRIEF_INPUT_USD_PER_MTOK: emptyAsUnset(
         z.coerce.number().nonnegative().optional()
     ),

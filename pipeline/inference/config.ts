@@ -16,7 +16,7 @@ export const OUTPUT_LANGUAGE = env.BRIEF_LANGUAGE
 
 export const TRIAGE_MAX_TOKENS = 8_000
 
-export const DRAFT_REASONING_EFFORT = 'none' as const
+export const DRAFT_REASONING_EFFORT = 'low' as const
 
 export const DRAFT_MAX_TOKENS = 9_000
 

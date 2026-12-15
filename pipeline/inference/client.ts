@@ -31,7 +31,6 @@ export interface CompleteOptions<T> {
     model: string
     reasoningEffort?: ReasoningEffort | undefined
     schema: z.ZodType<T>
-    structuredOutputs: boolean
     system: string
     user: string
 }
@@ -59,7 +58,6 @@ export async function complete<T>(options: CompleteOptions<T>): Promise<T> {
             ...options,
             model: FALLBACK_MODEL,
             reasoningEffort: undefined,
-            structuredOutputs: false,
         })
     }
 }
@@ -69,7 +67,7 @@ async function generate<T>(options: CompleteOptions<T>): Promise<T> {
         instructions: options.system,
         maxOutputTokens: options.maxTokens,
         maxRetries: MAX_RETRIES,
-        model: languageModel(options.model, options.structuredOutputs),
+        model: languageModel(options.model),
         output: Output.object({ schema: options.schema }),
         prompt: options.user,
         providerOptions: {
@@ -122,10 +120,10 @@ function isRejected(error: unknown): boolean {
     )
 }
 
-function languageModel(id: string, structuredOutputs: boolean): LanguageModel {
+function languageModel(id: string): LanguageModel {
     return wrapLanguageModel({
         middleware: extractJsonMiddleware(),
-        model: provider(structuredOutputs)(id),
+        model: provider(id !== FALLBACK_MODEL)(id),
     })
 }
 
