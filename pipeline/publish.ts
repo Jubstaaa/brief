@@ -43,6 +43,8 @@ export async function publishBrief(brief: Brief): Promise<void> {
     const key = weekKey(brief.week)
     const checked = parseStored(briefSchema, key, brief)
 
+    await assertNotWorse(spaces, key, checked)
+
     const index = await upsertIndex(spaces, key, toEntry(checked))
 
     await spaces.write(
@@ -55,6 +57,31 @@ export async function publishBrief(brief: Brief): Promise<void> {
         `${JSON.stringify(index, null, 2)}\n`,
         PUBLIC_JSON
     )
+}
+
+async function assertNotWorse(
+    spaces: Bun.S3Client,
+    key: string,
+    { skipped }: Brief
+): Promise<void> {
+    const file = spaces.file(key)
+
+    if (!(await file.exists())) {
+        return
+    }
+
+    const stored = briefSchema.safeParse(
+        parseJsonOrUndefined(await file.text())
+    ).data?.skipped
+
+    if (
+        stored &&
+        (skipped.triage > stored.triage || skipped.draft > stored.draft)
+    ) {
+        throw new Error(
+            `${key} is already published with ${stored.triage} projects and ${stored.draft} items skipped: refusing to replace it with ${skipped.triage} and ${skipped.draft}`
+        )
+    }
 }
 
 function parseJsonOrUndefined(text: string): unknown {

@@ -9,8 +9,10 @@ import {
 } from 'vitest'
 import { z } from 'zod'
 
+import { repoTriageSchema } from '@/pipeline/triage.schema'
+
 import { complete } from './client'
-import { FALLBACK_MODEL } from './config'
+import { DRAFT_MODEL, FALLBACK_MODEL, MAX_REGENERATIONS } from './config'
 import { usageTotals } from './usage'
 
 const schema = z.object({ title: z.string() })
@@ -20,6 +22,7 @@ const options = {
     model: 'kimi-k2.6',
     reasoningEffort: 'none' as const,
     schema,
+    structuredOutputs: false,
     system: 's',
     user: 'u',
 }
@@ -87,10 +90,87 @@ describe('complete', () => {
         await expect(complete(options)).resolves.toEqual({ title: 'fenced' })
     })
 
-    test('rejects an answer that does not match the schema', async () => {
-        fetchSpy.mockResolvedValue(chatCompletion('{"title":42}'))
+    test('rejects an answer that never matches the schema', async () => {
+        fetchSpy.mockImplementation(async () => chatCompletion('{"title":42}'))
 
-        await expect(complete(options)).rejects.toThrow()
+        await expect(complete(options)).rejects.toThrow(
+            'response did not match schema'
+        )
+        expect(fetchSpy).toHaveBeenCalledTimes(MAX_REGENERATIONS + 1)
+    })
+
+    test('asks again when a triage pick lacks its reason', async () => {
+        const pick = { kind: 'fix', pr: 60734, reason: 'r' }
+
+        fetchSpy
+            .mockResolvedValueOnce(
+                chatCompletion(
+                    '{"picks":[{"pr":60734,"kind":"fix","kind_note":"n","pr_note":"OkHttp 5"}]}'
+                )
+            )
+            .mockResolvedValueOnce(
+                chatCompletion(JSON.stringify({ picks: [pick] }))
+            )
+        const before = usageTotals()
+
+        await expect(
+            complete({ ...options, schema: repoTriageSchema })
+        ).resolves.toEqual({ picks: [pick] })
+        expect(usageTotals().calls).toBe(before.calls + 2)
+    })
+
+    test('sends the schema to a model with structured outputs', async () => {
+        fetchSpy.mockResolvedValue(chatCompletion('{"picks":[]}'))
+
+        await complete({
+            ...options,
+            schema: repoTriageSchema,
+            structuredOutputs: true,
+        })
+
+        expect(sentBodies(fetchSpy)[0]?.response_format).toMatchObject({
+            json_schema: {
+                schema: {
+                    properties: {
+                        picks: {
+                            items: { required: ['kind', 'pr', 'reason'] },
+                        },
+                    },
+                },
+                strict: true,
+            },
+            type: 'json_schema',
+        })
+    })
+
+    test('drops the reasoning effort when a model rejects it', async () => {
+        fetchSpy
+            .mockResolvedValueOnce(
+                Response.json(
+                    {
+                        error: {
+                            message:
+                                'none reasoning effort is not supported by qwen3.8-max model',
+                        },
+                    },
+                    { status: 400 }
+                )
+            )
+            .mockResolvedValueOnce(chatCompletion('{"title":"routed"}'))
+
+        await expect(
+            complete({ ...options, structuredOutputs: true })
+        ).resolves.toEqual({ title: 'routed' })
+
+        const [, fallback] = sentBodies(fetchSpy)
+
+        expect(fallback?.model).toBe(FALLBACK_MODEL)
+        expect(fallback).not.toHaveProperty('reasoning_effort')
+        expect(fallback?.response_format).toEqual({ type: 'json_object' })
+    })
+
+    test('drafts with a fixed model, because a router may pick one that rejects the effort', () => {
+        expect(DRAFT_MODEL).not.toMatch(/router/)
     })
 
     test('counts the tokens of every call', async () => {

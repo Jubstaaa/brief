@@ -6,16 +6,20 @@ import {
     extractJsonMiddleware,
     generateText,
     type LanguageModel,
+    NoObjectGeneratedError,
+    NoOutputGeneratedError,
     Output,
     wrapLanguageModel,
 } from 'ai'
 import { consola } from 'consola'
+import { retry } from 'es-toolkit'
 
 import { env } from '@/lib/env'
 
 import {
     FALLBACK_MODEL,
     INFERENCE_BASE_URL,
+    MAX_REGENERATIONS,
     MAX_RETRIES,
     PROVIDER_NAME,
     REQUEST_TIMEOUT_MS,
@@ -25,33 +29,38 @@ import { recordUsage } from './usage'
 export interface CompleteOptions<T> {
     maxTokens: number
     model: string
-    reasoningEffort: ReasoningEffort
+    reasoningEffort?: ReasoningEffort | undefined
     schema: z.ZodType<T>
+    structuredOutputs: boolean
     system: string
     user: string
 }
-
-type Provider = ReturnType<typeof createOpenAICompatible>
 
 type ReasoningEffort = 'high' | 'low' | 'medium' | 'none'
 
 globalThis.AI_SDK_LOG_WARNINGS = false
 
-let cached: Provider | undefined
+const REJECTED_REQUEST = new Set([400, 404, 422])
 
 export async function complete<T>(options: CompleteOptions<T>): Promise<T> {
     try {
-        return await generate(options)
+        return await generateValid(options)
     } catch (error) {
-        if (!isModelNotFound(error) || options.model === FALLBACK_MODEL) {
+        if (!isRejected(error) || options.model === FALLBACK_MODEL) {
             throw error
         }
 
         consola.warn(
-            `model ${options.model} was not found, retrying once with ${FALLBACK_MODEL}`
+            `model ${options.model} rejected the request, falling back to ${FALLBACK_MODEL}`,
+            error
         )
 
-        return generate({ ...options, model: FALLBACK_MODEL })
+        return generateValid({
+            ...options,
+            model: FALLBACK_MODEL,
+            reasoningEffort: undefined,
+            structuredOutputs: false,
+        })
     }
 }
 
@@ -60,7 +69,7 @@ async function generate<T>(options: CompleteOptions<T>): Promise<T> {
         instructions: options.system,
         maxOutputTokens: options.maxTokens,
         maxRetries: MAX_RETRIES,
-        model: languageModel(options.model),
+        model: languageModel(options.model, options.structuredOutputs),
         output: Output.object({ schema: options.schema }),
         prompt: options.user,
         providerOptions: {
@@ -77,31 +86,60 @@ async function generate<T>(options: CompleteOptions<T>): Promise<T> {
     return result.output
 }
 
-function isModelNotFound(error: unknown): boolean {
-    return APICallError.isInstance(error) && error.statusCode === 404
-}
+async function generateValid<T>(options: CompleteOptions<T>): Promise<T> {
+    return retry(async () => generate(options), {
+        retries: MAX_REGENERATIONS,
+        shouldRetry: (error, attempt) => {
+            if (!isInvalidAnswer(error)) {
+                return false
+            }
 
-function languageModel(id: string): LanguageModel {
-    return wrapLanguageModel({
-        middleware: extractJsonMiddleware(),
-        model: provider()(id),
+            if (NoObjectGeneratedError.isInstance(error) && error.usage) {
+                recordUsage(error.usage)
+            }
+
+            consola.warn(
+                `${options.model} gave an invalid answer (attempt ${attempt + 1} of ${MAX_REGENERATIONS + 1})`,
+                error
+            )
+
+            return true
+        },
     })
 }
 
-function provider(): Provider {
-    if (!cached) {
-        const apiKey = env.DO_INFERENCE_API_KEY
+function isInvalidAnswer(error: unknown): boolean {
+    return (
+        NoObjectGeneratedError.isInstance(error) ||
+        NoOutputGeneratedError.isInstance(error)
+    )
+}
 
-        if (!apiKey) {
-            throw new Error('DO_INFERENCE_API_KEY is not set')
-        }
+function isRejected(error: unknown): boolean {
+    return (
+        APICallError.isInstance(error) &&
+        REJECTED_REQUEST.has(error.statusCode ?? 0)
+    )
+}
 
-        cached = createOpenAICompatible({
-            apiKey,
-            baseURL: INFERENCE_BASE_URL,
-            name: PROVIDER_NAME,
-        })
+function languageModel(id: string, structuredOutputs: boolean): LanguageModel {
+    return wrapLanguageModel({
+        middleware: extractJsonMiddleware(),
+        model: provider(structuredOutputs)(id),
+    })
+}
+
+function provider(supportsStructuredOutputs: boolean) {
+    const apiKey = env.DO_INFERENCE_API_KEY
+
+    if (!apiKey) {
+        throw new Error('DO_INFERENCE_API_KEY is not set')
     }
 
-    return cached
+    return createOpenAICompatible({
+        apiKey,
+        baseURL: INFERENCE_BASE_URL,
+        name: PROVIDER_NAME,
+        supportsStructuredOutputs,
+    })
 }
