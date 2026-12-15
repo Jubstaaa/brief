@@ -12,17 +12,21 @@ import { z } from 'zod'
 import { repoTriageSchema } from '@/pipeline/triage.schema'
 
 import { complete } from './client'
-import { DRAFT_MODEL, FALLBACK_MODEL, MAX_REGENERATIONS } from './config'
+import {
+    DRAFT_MODEL,
+    FALLBACK_MODEL,
+    MAX_REGENERATIONS,
+    TRIAGE_MODEL,
+} from './config'
 import { usageTotals } from './usage'
 
 const schema = z.object({ title: z.string() })
 
 const options = {
     maxTokens: 50,
-    model: 'kimi-k2.6',
+    model: 'pinned-model',
     reasoningEffort: 'none' as const,
     schema,
-    structuredOutputs: false,
     system: 's',
     user: 'u',
 }
@@ -78,7 +82,7 @@ describe('complete', () => {
 
         const [body] = sentBodies(fetchSpy)
 
-        expect(body?.model).toBe('kimi-k2.6')
+        expect(body?.model).toBe('pinned-model')
         expect(body?.reasoning_effort).toBe('none')
     })
 
@@ -125,7 +129,6 @@ describe('complete', () => {
         await complete({
             ...options,
             schema: repoTriageSchema,
-            structuredOutputs: true,
         })
 
         expect(sentBodies(fetchSpy)[0]?.response_format).toMatchObject({
@@ -158,9 +161,7 @@ describe('complete', () => {
             )
             .mockResolvedValueOnce(chatCompletion('{"title":"routed"}'))
 
-        await expect(
-            complete({ ...options, structuredOutputs: true })
-        ).resolves.toEqual({ title: 'routed' })
+        await expect(complete(options)).resolves.toEqual({ title: 'routed' })
 
         const [, fallback] = sentBodies(fetchSpy)
 
@@ -169,9 +170,12 @@ describe('complete', () => {
         expect(fallback?.response_format).toEqual({ type: 'json_object' })
     })
 
-    test('drafts with a fixed model, because a router may pick one that rejects the effort', () => {
-        expect(DRAFT_MODEL).not.toMatch(/router/)
-    })
+    test.each([TRIAGE_MODEL, DRAFT_MODEL])(
+        'pins %s, because a router may pick a model that rejects the request',
+        model => {
+            expect(model).not.toMatch(/router/)
+        }
+    )
 
     test('counts the tokens of every call', async () => {
         fetchSpy.mockResolvedValue(chatCompletion('{"title":"t"}'))
@@ -194,7 +198,7 @@ describe('complete', () => {
         await expect(complete(options)).resolves.toEqual({ title: 'routed' })
 
         expect(sentBodies(fetchSpy).map(body => body.model)).toEqual([
-            'kimi-k2.6',
+            'pinned-model',
             FALLBACK_MODEL,
         ])
     })
@@ -217,8 +221,8 @@ describe('complete', () => {
 
         await expect(complete(options)).resolves.toEqual({ title: 'again' })
         expect(sentBodies(fetchSpy).map(body => body.model)).toEqual([
-            'kimi-k2.6',
-            'kimi-k2.6',
+            'pinned-model',
+            'pinned-model',
         ])
     })
 })

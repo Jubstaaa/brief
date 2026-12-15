@@ -59,7 +59,6 @@ async function triageRepo(repo: RepoCommits): Promise<Triage> {
         model: TRIAGE_MODEL,
         reasoningEffort: TRIAGE_REASONING_EFFORT,
         schema: repoTriageSchema,
-        structuredOutputs: true,
         system: TRIAGE_SYSTEM,
         user: triageUser(repo, framework),
     })

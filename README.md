@@ -51,7 +51,7 @@ Copy `.env.example` to `.env` and fill in the keys; Compose passes it to the con
 | `DO_INFERENCE_BASE_URL`     | model calls | defaults to `https://inference.do-ai.run/v1`                                                     |
 | `GITHUB_TOKEN`              | GitHub API  | optional locally; without it you get 60 requests/hour                                            |
 | `BRIEF_TRIAGE_MODEL`        | model calls | defaults to `glm-5.3-flash`; must support structured outputs                                     |
-| `BRIEF_DRAFT_MODEL`         | model calls | defaults to `kimi-k2.6`; must accept reasoning effort `none`                                     |
+| `BRIEF_DRAFT_MODEL`         | model calls | defaults to `glm-5.3-flash`; must support structured outputs                                     |
 | `BRIEF_LANGUAGE`            | model calls | output language, defaults to `Turkish`                                                           |
 | `BRIEF_INPUT_USD_PER_MTOK`  | model calls | optional input price per million tokens; with both prices set, each week records `usage.costUsd` |
 | `BRIEF_OUTPUT_USD_PER_MTOK` | model calls | optional output price per million tokens                                                         |
