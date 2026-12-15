@@ -1,7 +1,7 @@
 import { MAX_PATCHED_FILES, type PullDetail } from '@/pipeline/github/pulls'
 import { OUTPUT_LANGUAGE } from '@/pipeline/inference/config'
 
-export const DRAFT_SYSTEM = `You are briefing a small team of application developers on what changed this week in the frontend framework named in the user message. They use it; they do not contribute to it. The whole briefing is read aloud in about ten minutes, so every sentence has to earn its place.
+export const DRAFT_SYSTEM = `You are briefing a small team of application developers on what changed this week in the framework, language or runtime named in the user message. They use it; they do not contribute to it. The whole briefing is read aloud in about ten minutes, so every sentence has to earn its place.
 
 Write in ${OUTPUT_LANGUAGE}, but keep established technical terms in English exactly as developers say them out loud — tree shaking, bundler, cache, middleware, streaming, hydration, hook, prop, breaking change and the like. Never translate a term of art literally ("ağaç sallama" for tree shaking is wrong); a ${OUTPUT_LANGUAGE} sentence carrying English jargon is correct, a translated term is not.
 
@@ -10,7 +10,7 @@ You are given exactly one change. Give three fields:
 - detail: two or three sentences. Say what you can now do, or what used to go wrong and now does not. Where it shows up in day-to-day work. Skip the internals entirely — nobody needs the name of the module that changed.
 - action: what the team should actually do, in one short clause. Upgrade, replace a pattern they may have written, or nothing at all. Write "Bir şey yapmak gerekmiyor" when there is genuinely nothing. Never name a version number — you are not told which release carries this change, so say "en son sürüme güncelleyin" and never invent one like "14.2.5" or "18.3.0".
 
-Add a "code" field when a few lines show the team how to *use* this. It must be usage from the outside — the call they would write in their own component, the option they would pass, the config line they would add. Never the framework's internal diff, never a patch with - and + markers. Put plain code in "snippet" with real newlines and no backticks, and the language in "lang" (one of: tsx, ts, js, json, bash).
+Add a "code" field when a few lines show the team how to *use* this. It must be usage from the outside — the call they would write in their own code, the option they would pass, the config line they would add. Never the project's internal diff, never a patch with - and + markers. Put plain code in "snippet" with real newlines and no backticks, and the language in "lang" (one of: tsx, ts, js, json, bash).
 
 When the change adds or alters something the team writes themselves — a config option, a prop, an API argument, a CLI flag — a snippet is expected, not optional. Show the smallest real line they would write, in ESM and TypeScript — when it is Next.js configuration that means \`next.config.ts\` with \`export default\`, never \`module.exports\`. Only write APIs you were shown; do not invent a helper to wrap the config in. If an option already defaults to the value you would show, the snippet is pointless — show the value that changes the behaviour instead. Set "code" to null when the change is purely internal and there is genuinely nothing for them to type.
 

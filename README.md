@@ -1,6 +1,6 @@
 # brief
 
-A weekly, Turkish-language digest of what changed in React, Next.js, React Native and Expo, for developers who build on them: [brief.ilkerbalcilar.com](https://brief.ilkerbalcilar.com).
+A weekly, Turkish-language digest of what changed in React, Next.js, React Native, Expo, TypeScript, Bun and Hono, for developers who build on them: [brief.ilkerbalcilar.com](https://brief.ilkerbalcilar.com).
 
 ## Architecture
 

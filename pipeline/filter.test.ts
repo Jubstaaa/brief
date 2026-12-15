@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import type { Commit } from '@/pipeline/github/commits'
 
+import { findRepo } from '@/lib/domain/repos'
 import { extractPrNumber, firstLine } from '@/pipeline/github/commits'
 
 import { filterCommits, isNoise } from './filter'
@@ -44,6 +45,8 @@ describe('isNoise', () => {
         'Update README.md',
         'Bump the eslint version (#123)',
         'fix typo in comment (#9)',
+        'Merge commit from fork',
+        'Merge pull request #5708 from honojs/v5',
     ]
 
     const signal = [
@@ -64,6 +67,26 @@ describe('isNoise', () => {
             expect(isNoise(title)).toBe(false)
         })
     }
+})
+
+describe('repository noise', () => {
+    const cases = [
+        ['typescript', 'Update localization files (#65599)', true],
+        ['typescript', 'Add checker regression tests (#65909)', true],
+        [
+            'typescript',
+            'Unwrap NoInfer when computing awaited types (#65836)',
+            false,
+        ],
+        ['bun', 'mordant: judge the whole workspace at once (#50560)', true],
+        ['bun', 'Pin WebKit 21a350ed (#49978)', true],
+        ['bun', 'Bump to 1.5.0 (#50366)', true],
+        ['bun', 'tls: add pskCallback and pskIdentityHint (#50135)', false],
+    ] as const
+
+    test.each(cases)('%s: %s -> %s', (label, title, expected) => {
+        expect(isNoise(title, findRepo(label)?.noise)).toBe(expected)
+    })
 })
 
 describe('filterCommits', () => {

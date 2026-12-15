@@ -5,7 +5,7 @@ import type { RepoConfig } from '@/lib/domain/repos'
 
 import { octokit } from './client'
 
-const STABLE_TAG = /^v?\d+\.\d+\.\d+$/
+const STABLE_TAG = /^(?:bun-)?v?\d+\.\d+\.\d+$/
 
 export async function fetchReleases(
     config: RepoConfig,

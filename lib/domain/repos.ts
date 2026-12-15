@@ -15,6 +15,17 @@ const REACT_NATIVE_NOISE: RegExp[] = [
     /^xplat\/js\//i,
 ]
 
+const TYPESCRIPT_NOISE: RegExp[] = [
+    /^Update (localization files|deps|PGO file)/i,
+    /^(Add|Additional|Delete|More)\b.+\btests?\b/i,
+]
+
+const BUN_NOISE: RegExp[] = [
+    /^mordant:/i,
+    /^(Bump|Pin|Update|Upgrade) WebKit\b/i,
+    /^Bump to \d/i,
+]
+
 export const REPOS: RepoConfig[] = [
     {
         label: 'react',
@@ -48,6 +59,32 @@ export const REPOS: RepoConfig[] = [
         repo: 'expo',
         slug: 'expo',
         title: 'Expo',
+    },
+    {
+        label: 'typescript',
+        locative: "TypeScript'te",
+        noise: TYPESCRIPT_NOISE,
+        owner: 'microsoft',
+        repo: 'TypeScript',
+        slug: 'typescript',
+        title: 'TypeScript',
+    },
+    {
+        label: 'bun',
+        locative: "Bun'da",
+        noise: BUN_NOISE,
+        owner: 'oven-sh',
+        repo: 'bun',
+        slug: 'bun',
+        title: 'Bun',
+    },
+    {
+        label: 'hono',
+        locative: "Hono'da",
+        owner: 'honojs',
+        repo: 'hono',
+        slug: 'hono',
+        title: 'Hono',
     },
 ]
 
