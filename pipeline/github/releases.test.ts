@@ -97,6 +97,18 @@ describe('fetchReleases', () => {
         ])
     })
 
+    test('reads the prefixed tags of Bun and skips other prefixes', async () => {
+        servePages([
+            release('bun-v1.4.5', '2026-11-12T18:00:00Z'),
+            release('vscode-typescript/v1.0.2', '2026-11-12T18:00:00Z'),
+            release('@hono/deno@1.0.5', '2026-11-12T18:00:00Z'),
+        ])
+
+        const releases = await fetchReleases(react(), SINCE, UNTIL)
+
+        expect(releases.map(item => item.tag)).toEqual(['bun-v1.4.5'])
+    })
+
     test('stops paging after a page published entirely before the window', async () => {
         const pagesServed = servePages(
             [release('v19.3.0', '2026-11-12T18:00:00Z')],

@@ -7,7 +7,7 @@ const NOISE_PATTERNS: RegExp[] = [
     /^Upgrade React from /i,
     /\bunflake\b/i,
     /\bbump .*\bversion\b/i,
-    /^Merge branch /i,
+    /^Merge (branch|commit|pull request|remote-tracking branch) /i,
     /\btypo\b/i,
 ]
 
