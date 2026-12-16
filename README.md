@@ -73,7 +73,7 @@ The `brief-weekly` systemd timer on the droplet ([infra](https://github.com/Jubs
 
 A build error on the archive starts with the bucket key (`weeks/2026-11-17.json: ...`): fix or delete that object, then run `docker compose run --rm dev bun run weekly` or the weekly workflow so `index.json` is rebuilt. If only the deploy failed, use "Re-run failed jobs"; it does not call the model again.
 
-The deploy secrets are secrets of the `production` environment, under the names every droplet app uses: `DO_HOST`, `DO_KNOWN_HOSTS`, `KAMAL_SSH_KEY` and `CLOUDFLARE_PURGE_TOKEN`. The publishing secrets `DO_INFERENCE_API_KEY`, `SPACES_KEY` and `SPACES_SECRET` are secrets of the `weekly` environment.
+The deploy job reads `DO_HOST` and `DO_KNOWN_HOSTS` from the Infisical project `droplet-deploy-ci`, shared by the apps on the droplet. `KAMAL_SSH_KEY` and `CLOUDFLARE_PURGE_TOKEN` are secrets of the `production` environment. The publishing secrets `DO_INFERENCE_API_KEY`, `SPACES_KEY` and `SPACES_SECRET` are secrets of the `weekly` environment.
 
 ## License
 
