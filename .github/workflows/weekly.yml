@@ -27,6 +27,7 @@ jobs:
         timeout-minutes: 30
         permissions:
             contents: read
+            id-token: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -35,6 +36,16 @@ jobs:
               with:
                   bun-version-file: package.json
             - run: bun install --frozen-lockfile
+
+            - name: Read the public build values from Infisical
+              uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+              with:
+                  method: oidc
+                  identity-id: c62861eb-3863-4872-b18f-5836b2ef6c07
+                  domain: https://eu.infisical.com
+                  project-slug: public-env-bix-s
+                  env-slug: prod
+                  secret-path: /brief
 
             - name: Generate
               env:
@@ -45,7 +56,6 @@ jobs:
                   SINCE: ${{ inputs.since }}
                   UNTIL: ${{ inputs.until }}
                   WEEK: ${{ inputs.week }}
-                  SENTRY_DSN: ${{ vars.SENTRY_DSN }}
               run: |
                   args=()
                   [ -n "$SINCE" ] && args+=("--since=$SINCE")
@@ -61,7 +71,7 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
+            - uses: Jubstaaa/deploy-actions/deploy-alert@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
               with:
                   result: ${{ needs.generate.result }}
                   title: Weekly brief failed
