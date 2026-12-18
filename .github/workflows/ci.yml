@@ -126,4 +126,3 @@ jobs:
             ci-result: ${{ needs.check.result }}
         secrets:
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
-            CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}

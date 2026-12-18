@@ -10,8 +10,6 @@ on:
         secrets:
             KAMAL_SSH_KEY:
                 required: false
-            CLOUDFLARE_PURGE_TOKEN:
-                required: false
     workflow_dispatch:
         inputs:
             version:
@@ -146,7 +144,7 @@ jobs:
                   registry-password: ${{ secrets.GITHUB_TOKEN }}
                   cloudflare-zone-id: 4c77b2bc9b04bdc49ba9d423ec4f1d42
                   cloudflare-purge-hosts: brief.ilkerbalcilar.com
-                  cloudflare-purge-token: ${{ env.CLOUDFLARE_PURGE_TOKEN || secrets.CLOUDFLARE_PURGE_TOKEN }}
+                  cloudflare-purge-token: ${{ env.CLOUDFLARE_PURGE_TOKEN }}
                   deploy-paths: .
             - name: Summary
               run: echo "Deployed release \`$RELEASE\`; pass it as \`version\` to roll back to it." >> "$GITHUB_STEP_SUMMARY"
