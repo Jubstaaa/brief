@@ -60,7 +60,7 @@ jobs:
                   tags: ${{ env.IMAGE }}:${{ steps.release.outputs.release }}
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
-            - uses: Jubstaaa/deploy-actions/image-scan@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+            - uses: Jubstaaa/deploy-actions/image-scan@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
               with:
                   image: ${{ env.IMAGE }}:${{ steps.release.outputs.release }}
             - id: push
@@ -111,7 +111,7 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: verified
-              uses: Jubstaaa/deploy-actions/image-tag@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+              uses: Jubstaaa/deploy-actions/image-tag@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
               with:
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.RELEASE }}
@@ -130,13 +130,13 @@ jobs:
                   domain: https://eu.infisical.com
                   project-slug: droplet-deploy-ci-ow-oz
                   env-slug: prod
-            - uses: Jubstaaa/deploy-actions/ssh@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+            - uses: Jubstaaa/deploy-actions/ssh@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
               with:
                   host: ${{ env.DO_HOST }}
                   user: deploy
                   key: ${{ secrets.KAMAL_SSH_KEY }}
                   known-hosts: ${{ env.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/kamal@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+            - uses: Jubstaaa/deploy-actions/kamal@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
               with:
                   version: ${{ env.RELEASE }}
                   image: ${{ env.IMAGE }}
@@ -154,7 +154,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
         with:
             base-urls: https://brief.ilkerbalcilar.com
             wait-for-url: 60
@@ -171,6 +171,6 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
+            - uses: Jubstaaa/deploy-actions/deploy-alert@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
               with:
                   result: ${{ (inputs.ci-result == 'failure' || contains(needs.*.result, 'failure')) && 'failure' || needs.deploy.result }}
