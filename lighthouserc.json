@@ -3,11 +3,10 @@
         "extends": "./node_modules/@jubstaa/config/lighthouse.json",
         "assert": {},
         "collect": {
-            "staticDistDir": "out",
             "url": [
-                "http://localhost/",
-                "http://localhost/expo/",
-                "http://localhost/expo/2026-08-04/"
+                "https://brief.ilkerbalcilar.com/",
+                "https://brief.ilkerbalcilar.com/expo/",
+                "https://brief.ilkerbalcilar.com/expo/2026-08-04/"
             ]
         }
     }

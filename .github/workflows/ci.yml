@@ -68,15 +68,7 @@ jobs:
                         - tsconfig.json
                         - package.json
                         - bun.lock
-                        - lighthouserc.json
                         - .github/workflows/ci.yml
-
-    lighthouse:
-        needs: pages-changed
-        if: ${{ github.event_name == 'pull_request' && needs.pages-changed.outputs.pages == 'true' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/lighthouse.yml@96e3adcc233c1e3e32a3dbefd11603b5eeecb255 # v8.10.1
-        with:
-            node-version-file: .node-version
 
     smoke:
         needs: pages-changed
@@ -103,13 +95,13 @@ jobs:
 
     check:
         if: always()
-        needs: [gate, image, pages-changed, lighthouse, smoke]
+        needs: [gate, image, pages-changed, smoke]
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: image, pages-changed, lighthouse, smoke
+                  allowed-skips: image, pages-changed, smoke
                   jobs: ${{ toJSON(needs) }}
 
     deploy:
